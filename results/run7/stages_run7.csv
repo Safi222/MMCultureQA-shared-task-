@@ -1,0 +1,2 @@
+stage,adapter,examples,planned,complete,examples_total,lr,warmup,minutes,s_per_example,loss_last50,eval,peak_gb
+D1,q7b_lora16_full_ep2,8875,8875,True,17750,0.0001,10,480.0,3.24,0.9352,complete,"{""gpu0"": 9.76, ""gpu1"": 8.89}"

@@ -1,0 +1,3 @@
+setup,systems,n,F1,vs,change,low,high,verdict,picked
+consensus of the 3 best,q7b_lora16_full_ep2 + q7b_lora16_8875 + lora16_full_ep2,1000,0.7675,q7b_lora16_full_ep2,0.0023,0.0005,0.0041,real gain,"q7b_lora16_full_ep2 46%, q7b_lora16_8875 38%, lora16_full_ep2 15%"
+consensus of all 6,q7b_lora16_full_ep2 + q7b_lora16_8875 + lora16_full_ep2 + lora64_full_ep1 + lora64_7025 + lora16_full_ep1,1000,0.7665,q7b_lora16_full_ep2,0.0013,-0.0012,0.0036,not sure,"lora64_full_ep1 21%, lora16_full_ep2 19%, lora16_full_ep1 19%, lora64_7025 18%, q7b_lora16_full_ep2 12%, q7b_lora16_8875 12%"

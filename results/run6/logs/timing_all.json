@@ -1,0 +1,55 @@
+[
+ {
+  "mode": "fp16",
+  "ok": true,
+  "dtype": "torch.float16",
+  "lm_layers_config": 28,
+  "lm_layers_found": 28,
+  "lora_modules": 196,
+  "trainable_M": 40.4,
+  "placement": {
+   "0": 15,
+   "1": 19
+  },
+  "peak_after_load_gb": {
+   "gpu0": 8.75,
+   "gpu1": 8.05
+  },
+  "load_min": 1.0,
+  "train": {
+   "examples": 16,
+   "trained": 16,
+   "nonfinite_loss": 0,
+   "out_of_memory": 0,
+   "s_per_example": 2.87,
+   "s_first_example": 8.799,
+   "loss_first4": 2.641,
+   "loss_last4": 2.698,
+   "lora_weights_finite": true,
+   "peak_alloc_gb": {
+    "gpu0": 9.68,
+    "gpu1": 8.84
+   },
+   "peak_reserved_gb": {
+    "gpu0": 10.1,
+    "gpu1": 8.95
+   }
+  },
+  "gen": {
+   "questions": 40,
+   "seconds": 114,
+   "items_per_s": 0.351,
+   "arabic_share": 1.0,
+   "peak_alloc_gb": {
+    "gpu0": 9.65,
+    "gpu1": 8.97
+   },
+   "first_answers": [
+    "\u0641\u064a \u0627\u0644\u0635\u0648\u0631\u0629 \u062f\u064a\u060c \u0627\u0644\u0641\u0648\u0627\u0646\u064a\u0633 \u062f\u064a \u0645\u0647\u0645\u0629 \u062c\u062f\u0627\u064b \u0641\u064a \u0627\u0644\u0633\u0648\u0642 \u0627\u0644\u062a\u0642\u0627\u0644\u064a\u062f\u064a \u0641\u064a \u0627\u0644\u0645\u063a\u0631\u0628. \u0628\u0633\u0648\u0627\u0647\u0627\u060c \u0645\u0634 \u0645\u0646 \u0645\u0635\u0631.",
+    "\u0627\u0644\u0645\u0639\u0644\u0645 \u0627\u0644\u0645\u0634\u0647\u0648\u0631\u0629 \u0627\u0644\u0644\u064a \u0628\u0627\u064a\u0646\u0629 \u0645\u0646 \u0627\u0644\u0634\u0628\u0627\u0643 \u062f\u064a \u0647\u064a \u0628\u0631\u062c \u062e\u0644\u064a\u0641\u0629 \u0641\u064a \u062f\u0628\u064a.",
+    "\u0641\u064a \u0627\u0644\u0635\u0648\u0631\u0629 \u062f\u064a\u060c \u0645\u0643\u0627\u0646 \u0627\u0633\u0645\u0647 \u062f\u0627\u0648\u0646\u062a\u064a - \u0644\u0628\u0646\u0627\u0646. \u0641\u064a\u0647 \u062c\u0628\u0627\u0644 \u0648\u0633\u0647\u0644. \u0627\u0644\u0635\u0648\u0631\u0629 \u0642\u062f\u064a\u0645\u0629."
+   ]
+  },
+  "reasons": []
+ }
+]

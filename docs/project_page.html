@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MMCultureQA Egyptian Arabic</title>
+<meta name="claude:search" content="A complete project write-up for an Egyptian Arabic system in the MMCultureQA shared task (SemEval-2027): answering culture questions about photos from written and spoken questions. It covers the problem, the data, the method (LoRA and QLoRA fine-tuning of a small multimodal model, retrieval), every result with confidence ranges, analysis, limitations and ethics, and questions to prepare for an oral exam. Laid out like a research poster or lab report, with dot plots, tables and dashed boxes for results still to come.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* VOICE a research write-up a student brings to an oral exam: calm, exact, every number with its sample size
+   IDEA a museum exhibit label: lapis band, faience-tile border, the Arabic shown as the real object
+   PICTURE the score ladder for both tasks as dot plots, the jump from fine-tuning marked in pomegranate
+   COLOUR white ground, lapis band, turquoise = Task 1 (heard), lapis = Task 2 (read), pomegranate = best / gains, dashed amber = still to come
+   TYPE Cairo (display + Arabic) + Inter text; LAYOUT band with finding, key figures and ladders; then one 1100px reading column, slide tags on each section */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1330);--ink:light-dark(#141a33,#eef1fb);--muted:light-dark(#545c7c,#a9b1d4);--line:light-dark(#dde2f0,#28305a);--panel:light-dark(#f3f5fc,#141b40);--band:light-dark(#1f3aa8,#16225c);--t2:light-dark(#2f4bc0,#8aa2ff);--t1:light-dark(#0c8a8e,#41c8ca);--pom:light-dark(#c4245a,#ff7aa0);--pomsoft:light-dark(#fde7ee,#3a1530);--pend:light-dark(#a86400,#ffc266);--pendsoft:light-dark(#fff6e6,#2e2410);--grey:light-dark(#9aa1b8,#5d6690)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Cairo,Inter,sans-serif;line-height:1.1;letter-spacing:-.015em;text-wrap:balance;margin:0}
+h2{font-size:clamp(25px,3vw,34px);margin-bottom:10px}h3{font-size:18px;margin-bottom:6px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1100px;margin:0 auto}
+.lead{font-size:17px;max-width:72ch;color:var(--muted);margin:0 0 20px}
+.ar{font-family:Cairo,"Noto Naskh Arabic",sans-serif;direction:rtl;unicode-bidi:isolate;font-size:17px;line-height:1.8}
+.pend{display:inline-block;border:1.5px dashed var(--pend);background:var(--pendsoft);color:var(--pend);border-radius:7px;padding:0 7px;font-size:.88em;font-weight:600;white-space:nowrap}
+.tag{display:inline-block;font-size:13px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:1px 10px;margin-bottom:10px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{text-align:left;padding:8px 9px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;color:var(--muted);font-size:13px}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:13.5px;color:var(--muted);margin-top:10px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:var(--panel);border-radius:14px;padding:16px 18px}.card p{margin:6px 0 0}
+@media(max-width:760px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff}
+.top h1{font-size:clamp(30px,4.4vw,50px);color:#fff;max-width:22ch}
+.top p{color:#dfe5ff;max-width:74ch;font-size:17px;margin:12px 0 20px}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-bottom:22px}
+.nav a{color:#fff;font-size:14px;text-decoration:none;border-bottom:1px solid #ffffff66;padding:4px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:10px;margin-bottom:22px}
+.kpi{background:#ffffff14;border:1px solid #ffffff33;border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font:800 clamp(24px,3vw,34px)/1.1 Cairo,sans-serif;color:#fff;white-space:nowrap}
+.kpi span{font-size:13.5px;color:#dfe5ff}
+.kpi.p b{color:#ffd38a;font-size:20px;padding:8px 0 4px}.kpi.p{border:1.5px dashed #ffd38a99;background:transparent}
+.ladders{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.lad{background:#fff;color:#141a33;border-radius:14px;padding:14px 16px 10px}
+:root[data-theme=dark] .lad{background:#f1f3fb}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .lad{background:#f1f3fb}}
+.lad h3{font-size:16px;margin-bottom:8px}
+.row{display:grid;grid-template-columns:11em minmax(0,1fr) 3.6em;gap:8px;align-items:center;font-size:13.5px;min-height:30px}
+.row .lab{color:#33395a}.row .trk{position:relative;height:22px;border-bottom:1px dashed #d5daea}
+.row .dot{position:absolute;top:50%;width:13px;height:13px;border-radius:50%;transform:translate(-50%,-50%);background:#9aa1b8}
+.row.up .dot{background:#2f4bc0}.row.best .dot{width:17px;height:17px;background:#c4245a;box-shadow:0 0 0 3px #fde7ee}
+.row.best .lab,.row.best .val{font-weight:700;color:#141a33}.row .val{text-align:right;font-variant-numeric:tabular-nums}
+.row.pr .trk{border-bottom-style:solid;border-color:#f0c47a}.row.pr .val{color:#a86400;font-weight:600;font-size:12.5px}
+.axis{display:grid;grid-template-columns:11em minmax(0,1fr) 3.6em;gap:8px;font-size:12px;color:#545c7c;margin-top:4px}
+.axis div:nth-child(2){display:flex;justify-content:space-between}
+.tile{height:22px;background-color:var(--band);background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='44' height='22' viewBox='0 0 44 22'%3E%3Cg fill='none' stroke='%2341c8ca' stroke-width='1.4'%3E%3Cpath d='M11 1l3 7 7 3-7 3-3 7-3-7-7-3 7-3z'/%3E%3Cpath d='M33 1l3 7 7 3-7 3-3 7-3-7-7-3 7-3z' stroke='%23ff7aa0'/%3E%3C/g%3E%3C/svg%3E");border-top:1px solid #ffffff33}
+@media(max-width:760px){.ladders{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.row,.axis{grid-template-columns:8em minmax(0,1fr) 3.4em}}
+</style>
+<header class="band top">
+ <div class="wrap">
+  <h1>Training on more Egyptian Arabic examples was the change that kept paying off</h1>
+  <p>MMCultureQA (SemEval-2027), Egyptian Arabic track, both tasks. A small open model, Qwen2.5-Omni-3B, fine-tuned with LoRA on the task's own training data. On the same 300 dev questions it beats the task baseline by <b>+0.084</b> on written questions (0.662 → 0.746) and by <b>+0.119</b> on spoken ones (0.626 → 0.745). On all 1,000 dev questions it scores <b>0.749</b> written and <b>0.744</b> spoken. Every increase in training data gave a measurable gain; 4-bit versus 16-bit made no difference, and retrieval, from our own training photos or from Pearl, hurt.</p>
+  <nav class="nav"><a href="#problem">Problem</a><a href="#data">Data</a><a href="#method">Method</a><a href="#results">Results</a><a href="#analysis">Analysis</a><a href="#limits">Limitations</a><a href="#qa">Exam questions</a><a href="#todo">Still to fill</a></nav>
+  <div class="kpis">
+   <div class="kpi"><b>0.749</b><span>Task 2 (written) · dev, 1,000 questions · best model</span></div>
+   <div class="kpi"><b>0.744</b><span>Task 1 (spoken) · dev, 1,000 questions · same model, never trained on audio</span></div>
+   <div class="kpi"><b>+0.119</b><span>Task 1 over the task baseline, same 300 questions (Task 2: +0.084)</span></div>
+   <div class="kpi p"><b>pending</b><span>Leaderboard (devtest) · Task 2 and Task 1</span></div>
+  </div>
+  <div class="ladders">
+   <div class="lad"><h3>Task 2 · written question · 300 dev questions</h3><div id="lad2"></div><div class="axis"><div></div><div><span>0.60</span><span>0.68</span><span>0.76</span></div><div></div></div></div>
+   <div class="lad"><h3>Task 1 · spoken question · 300 dev questions</h3><div id="lad1"></div><div class="axis"><div></div><div><span>0.60</span><span>0.68</span><span>0.76</span></div><div></div></div></div>
+  </div>
+  <p style="font-size:13.5px;margin:12px 0 0">BERTScore-F1, official scorer, higher is better. Blue dot: the step helped. Grey: it did not. Pomegranate: the best. The final model (LoRA 16-bit, 7,025 examples) is scored on the same 300 questions.</p>
+ </div>
+</header>
+<div class="tile" aria-hidden="true"></div>
+
+<style>
+.slides{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.slides a{display:block;text-decoration:none;color:var(--ink);background:var(--panel);border-radius:10px;padding:10px 12px;font-size:14px;min-height:44px}
+.slides b{display:block;font-family:Cairo,sans-serif;font-size:15px}.slides span{color:var(--muted);font-size:13px}
+@media(max-width:900px){.slides{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:480px){.slides{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band" style="padding-bottom:0">
+ <div class="wrap">
+  <h2>How this page maps onto your 8-minute talk</h2>
+  <p class="lead">Each section below is tagged with the slide it feeds. The times are the ones in your template.</p>
+  <div class="slides">
+   <a href="#problem"><b>Slide 2</b>Problem and data<br><span>1:30</span></a>
+   <a href="#method"><b>Slide 3</b>Method<br><span>1:30</span></a>
+   <a href="#results"><b>Slide 4</b>Results<br><span>1:30</span></a>
+   <a href="#analysis"><b>Slide 5</b>Analysis<br><span>1:30</span></a>
+   <a href="#limits"><b>Slide 6</b>Limitations and conclusions<br><span>1:00</span></a>
+   <a href="#qa"><b>Slide 7</b>Questions<br><span>5:00</span></a>
+  </div>
+ </div>
+</section>
+
+<style>
+.ex{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:14px}
+.ex .card .k{font-size:13px;color:var(--muted);font-weight:600}
+.rq{background:var(--pomsoft);border-radius:14px;padding:16px 18px;margin-top:16px}
+.rq b{font-family:Cairo,sans-serif;font-size:18px}
+.task{border-top:4px solid var(--t2)}.task.t1{border-color:var(--t1)}
+@media(max-width:760px){.ex{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="problem">
+ <div class="wrap">
+  <span class="tag">Slide 2 · Problem</span>
+  <h2>A photo, a question in Egyptian Arabic, and an answer a local would give</h2>
+  <p class="lead">Each item is a photo from somewhere in the Arab world and a question about it. The system must answer in one or two natural sentences in Egyptian Arabic, not formal Arabic (الفصحى) and not English, and it often needs cultural knowledge that the photo alone does not show.</p>
+  <div class="grid2">
+   <div class="card task"><h3>Task 2 · written question</h3><p>Input: photo + the question as text. Output: the answer as text.</p></div>
+   <div class="card task t1"><h3>Task 1 · spoken question</h3><p>Input: photo + the question as audio (a voice reading it). Output: the answer as text. Same items as Task 2, so Task 2 is the upper limit: nothing can be misheard there.</p></div>
+  </div>
+  <div class="ex">
+   <div class="card"><span class="k">Question (dev, Gulf)</span><p class="ar">إيه المناسبة اللي الناس مجتمعين عشانها في الصورة دي؟</p><p style="font-size:14px;color:var(--muted)">"What occasion are the people in this photo gathered for?"</p></div>
+   <div class="card"><span class="k">Gold answer</span><p class="ar">النهاردة بيحتفلوا باليوم الوطني السعودي الـ94.</p><p style="font-size:14px;color:var(--muted)">"Today they are celebrating the 94th Saudi National Day." The photo shows a crowd, so the answer needs to recognise the event, not just describe the picture.</p></div>
+  </div>
+  <div class="grid2" style="margin-top:16px">
+   <div class="card"><h3>Why it matters for Egyptian Arabic speakers</h3><p>Egyptian Arabic is what people speak every day, but models mostly answer in formal Arabic or English, or fall back on Western knowledge. A system that answers in the spoken variety, and can be asked by voice, serves people who talk rather than type, about their own region's culture.</p></div>
+   <div class="card"><h3>Research question</h3><p>Can a small open multimodal model (3B) learn to answer culture questions about the Arab world in Egyptian Arabic, from written and from spoken questions, by fine-tuning on the task data, and which choices matter: how much data, 4-bit or 16-bit training, retrieval?</p></div>
+  </div>
+  <div class="rq"><b>Main result in one sentence.</b> Fine-tuning Qwen2.5-Omni-3B with LoRA on 7,025 training examples lifts written-question BERTScore-F1 to 0.749 on all 1,000 dev questions (+0.084 over the task baseline on the same 300 questions, 95% range +0.078 to +0.092), and the same model, trained only on written questions, answers spoken questions at 0.744 (+0.119 over the baseline).</div>
+ </div>
+</section>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(10.5em,1fr));gap:10px;margin:16px 0}
+.stat{background:var(--panel);border-radius:12px;padding:12px 14px}
+.stat b{display:block;font:800 28px/1.1 Cairo,sans-serif;color:var(--t2)}.stat span{font-size:13.5px;color:var(--muted)}
+.bars .br{display:grid;grid-template-columns:10em minmax(0,1fr) 3.2em;gap:8px;align-items:center;font-size:14px;margin:4px 0}
+.bars .bt{height:12px;border-radius:0 6px 6px 0}.bars .tr{background:var(--grey)}.bars .dv{background:var(--t2)}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums}
+.leg{display:flex;gap:16px;font-size:13.5px;color:var(--muted);margin:6px 0 4px}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+@media(max-width:420px){.bars .br{grid-template-columns:7.5em minmax(0,1fr) 3em}}
+</style>
+<section class="band" id="data" style="background:var(--panel)">
+ <div class="wrap">
+  <span class="tag">Slide 2 · Data</span>
+  <h2>The questions are in Egyptian Arabic, but the photos come from the whole Arab world</h2>
+  <p class="lead">All data comes from the task (Hugging Face dataset <code>QCRI/MMCQA-SemEval27</code>, configurations <code>qa_mena_arz</code> and <code>sqa_mena_arz</code>). Dev is our test set: we never trained on it or picked examples from it.</p>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Split</th><th>Language</th><th class="n">Items</th><th>Source and use</th></tr></thead>
+   <tbody>
+    <tr><td>Train</td><td>Egyptian Arabic (arz)</td><td class="n">10,000</td><td>Task data, 9,078 different questions. Fine-tuning used up to 7,025 filtered examples; also the retrieval pool.</td></tr>
+    <tr><td>Dev</td><td>arz</td><td class="n">1,000</td><td>Task data, 976 different questions. All our scores. The early ladder used a fixed 300 of them.</td></tr>
+    <tr><td>Devtest</td><td>arz</td><td class="n">1,000</td><td>Answers hidden. The leaderboard (eval.qcri.org).</td></tr>
+    <tr><td>Task 1 audio</td><td>arz speech (synthetic voice)</td><td class="n">same items</td><td>The same dev and devtest questions, read aloud. The official test uses human voices.</td></tr>
+    <tr><td>Extra (ours)</td><td>formal Arabic (Pearl)</td><td class="n">6,301</td><td>Pearl (<code>UBC-NLP/PEARL</code>, gated, CC BY-NC-ND 4.0): 6,301 cultural Q&amp;A on 2,064 photos, used <b>only as a retrieval source</b>, never for training. No Pearl photo matches a dev or devtest photo (0 exact copies, 0 near-duplicates).</td></tr>
+   </tbody></table></div>
+  <div class="stats">
+   <div class="stat"><b>20</b><span>words: median gold answer (train and dev)</span></div>
+   <div class="stat"><b>11</b><span>words: median question</span></div>
+   <div class="stat"><b>0 / 1,000</b><span>dev photos that also appear in train</span></div>
+   <div class="stat"><b>68%</b><span>of dev items name no place at all</span></div>
+   <div class="stat"><b>2%</b><span>answers containing English letters</span></div>
+  </div>
+  <div class="grid2">
+   <div>
+    <h3>Which region does the item name?</h3>
+    <div class="leg"><span><i style="background:var(--grey)"></i>train</span><span><i style="background:var(--t2)"></i>dev</span></div>
+    <div class="bars" id="regbars"></div>
+    <p class="note">Share of items. Regions come from a keyword list of country and city names in the question or answer, so they are rough.</p>
+   </div>
+   <div>
+    <h3>Countries named most often in dev</h3>
+    <div class="bars" id="ctrybars"></div>
+    <p class="note">Number of dev items naming each country (items naming one country only).</p>
+   </div>
+  </div>
+  <p class="note" style="font-size:14.5px;color:var(--ink)"><b>What this means:</b> dev names fewer places than train (68% vs 55% name none), and Gulf and Levant items outnumber African ones about 2 to 1. Because no dev photo is in train, retrieval by photo can only find <i>similar</i> photos, never the same one.</p>
+ </div>
+</section>
+
+<style>
+.pipe{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.5fr) auto minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;margin:16px 0}
+.box{border-radius:12px;padding:12px 14px;background:var(--panel);font-size:14px}.box b{display:block;font-family:Cairo,sans-serif;font-size:16px}
+.box.m{background:var(--band);color:#fff}.box.m b{color:#fff}.box.m small{color:#dfe5ff;display:block;margin-top:4px}
+.chip{display:inline-block;border-radius:999px;padding:1px 9px;font-size:12.5px;margin:3px 3px 0 0;background:#ffffff22;color:#fff}
+.chip.l{background:var(--pom)}
+.arr{font-size:22px;color:var(--muted);text-align:center}
+.rag{border:1.5px dashed var(--t1);border-radius:12px;padding:10px 14px;font-size:14px;margin-top:-4px}
+@media(max-width:860px){.pipe{grid-template-columns:minmax(0,1fr)}.arr{transform:rotate(90deg)}}
+</style>
+<section class="band" id="method">
+ <div class="wrap">
+  <span class="tag">Slide 3 · Method</span>
+  <h2>One small model that hears and sees, taught the answer style with LoRA</h2>
+  <div class="pipe">
+   <div class="box"><b>Input</b>Photo + question<br><span style="color:var(--t2)">text (Task 2)</span> or <span style="color:var(--t1)">speech (Task 1)</span></div>
+   <div class="arr">→</div>
+   <div class="box m"><b>Qwen2.5-Omni-3B "thinker"</b><span class="chip">vision encoder</span><span class="chip">audio encoder</span><span class="chip">language model</span><span class="chip l">+ LoRA adapters</span><small>Open weights. Only the LoRA adapters are trained; vision and audio stay frozen.</small></div>
+   <div class="arr">→</div>
+   <div class="box"><b>Clean-up</b>Cut invented "Human:" turns, a leading "Answer:", repeated sentences</div>
+   <div class="arr">→</div>
+   <div class="box"><b>Output</b>One or two sentences in Egyptian Arabic, about 20 words</div>
+  </div>
+  <div class="rag"><b style="color:var(--t1)">Retrieval branch (RAG, final run):</b> CLIP turns every training photo into a vector; for each question, the 2 most similar training photos are found and their question and answer are added to the prompt as hints. Two sources were tested: the task's own training photos, and Pearl, an outside collection of Arab cultural photos with formal-Arabic captions. Retrieval by <i>text</i> similarity (multilingual-e5) was tried earlier.</div>
+
+  <h3 style="margin-top:24px">What is new, and why it should work</h3>
+  <div class="grid2">
+   <div class="card"><h3>1 · Answer-only fine-tuning</h3><p>Supervised fine-tuning (post-training lecture) with the loss on the answer tokens only, and the answer ends with the end-of-turn token. The model learns the dialect, the length (about 20 words) and when to stop, instead of inventing a "Human:" turn.</p></div>
+   <div class="card"><h3>2 · Choosing and scaling the data</h3><p>Data curation (pretraining-corpora lectures): keep answers of 8–50 words, remove duplicate questions, and fill 35% of the first 1,500 with items that name a country, taken round-robin so no country dominates (LIMA-style quality over quantity). Then scale: 550 → 2,000 → 7,025 examples.</p></div>
+   <div class="card"><h3>3 · Text to speech for free</h3><p>The adapters are trained on written questions only. Spoken questions go through the audio encoder into the same language model, so the learned answer style should carry over to Task 1 without any audio training.</p></div>
+   <div class="card"><h3>4 · 4-bit or 16-bit?</h3><p>QLoRA (frozen model in 4-bit NF4) against LoRA (frozen model in 16-bit), same data and settings, trained at the same time on two GPUs. Both train only small adapters; neither is full fine-tuning.</p></div>
+  </div>
+
+  <div class="grid2" style="margin-top:18px">
+   <div>
+    <h3>Training recipe</h3>
+    <div class="scroll"><table class="stack"><tbody>
+     <tr><td>Adapters</td><td>LoRA r = 16, alpha = 32, dropout 0.05 on q, k, v, o, gate, up, down of all 36 language layers: 252 modules, 29.9 M trainable parameters (about 1% of the language model)</td></tr>
+     <tr><td>Optimiser</td><td>AdamW, learning rate 2e-4 (1.5e-4 when continuing), 10 warm-up steps, linear decay, gradient accumulation 8, one pass over the data</td></tr>
+     <tr><td>Precision</td><td>QLoRA: NF4 4-bit, bf16 compute. LoRA: fp16 with gradient scaling. Gradient checkpointing for both.</td></tr>
+     <tr><td>Decoding</td><td>Greedy, up to 96 new tokens, stop at end of turn, no repeated 4-grams, repetition penalty 1.05</td></tr>
+     <tr><td>Images</td><td>Up to 512 × 28 × 28 pixels; seed 2027; Kaggle 2 × T4 (16 GB)</td></tr>
+    </tbody></table></div>
+   </div>
+   <div>
+    <h3>Baselines and comparisons</h3>
+    <div class="scroll"><table class="stack"><tbody>
+     <tr><td>Task baseline</td><td>The organisers' script: Qwen2.5-Omni-3B in 4-bit, their prompt, no fine-tuning</td></tr>
+     <tr><td>Floor</td><td>"Answer" with the question itself, no model: shows how generous the metric is: <b>0.659</b> (1,000 dev)</td></tr>
+     <tr><td>No photo</td><td>The best model without the image (text only): how much the photo matters: <b>0.711</b> (300 dev)</td></tr>
+     <tr><td>Speech cascade</td><td>Whisper large-v3-turbo writes the question down, then the text model answers (Task 1)</td></tr>
+     <tr><td>Best system</td><td>LoRA 16-bit, 7,025 examples, no retrieval (retrieval hurt)</td></tr>
+    </tbody></table></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.tl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tl .card b{font-family:Cairo,sans-serif;font-size:16px}.tl .h{font-size:13px;color:var(--muted);font-weight:600}
+@media(max-width:760px){.tl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="background:var(--panel);padding-top:28px;padding-bottom:28px">
+ <div class="wrap">
+  <h3>Three runs and a retrieval test, 17.2 GPU hours (plus a 2.6 h repeat of Run C on Kaggle and about 1 hour of short tests)</h3>
+  <div class="tl" style="margin-top:10px">
+   <div class="card" style="background:var(--bg)"><span class="h">Run A · overnight · 8.5 GPU h</span><br><b>The ladder on 300 dev questions</b><p>Baseline, clean-up, stop rules, new prompt, retrieved text examples, QLoRA on 550 examples, Whisper cascade. Both tasks.</p></div>
+   <div class="card" style="background:var(--bg)"><span class="h">Run B · 2 × T4 in parallel · 5.0 GPU h</span><br><b>More data, 4-bit vs 16-bit, all 1,000 dev</b><p>GPU 0: QLoRA continued to 2,000 examples. GPU 1: LoRA 16-bit on 2,000, then on to 7,025. CPU: photo index for retrieval.</p></div>
+   <div class="card" style="background:var(--bg)"><span class="h">Run C · final · Colab T4 · 3.2 GPU h</span><br><b>Both tasks, leaderboard files, retrieval</b><p>Best model on Task 1 (1,000 dev), devtest answers for both tasks, photo retrieval, no-photo baseline, floor. Repeated on Kaggle: every score identical to 4 decimals. Then Pearl retrieval: 0.5 GPU h.</p></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.dots .row{grid-template-columns:13em minmax(0,1fr) 3.6em}
+.dots .lab{color:var(--ink)!important}.dots .trk{border-color:var(--line)!important}
+.dots .axis{grid-template-columns:13em minmax(0,1fr) 3.6em;color:var(--muted)}
+.ok{color:var(--t1);font-weight:600}.bad{color:var(--pom);font-weight:600}.meh{color:var(--muted)}
+@media(max-width:420px){.dots .row,.dots .axis{grid-template-columns:8.5em minmax(0,1fr) 3.4em}}
+</style>
+<section class="band" id="results">
+ <div class="wrap">
+  <span class="tag">Slide 4 · Results</span>
+  <h2>Fine-tuning gave the big jump; more data added a real gain each time</h2>
+  <p class="lead"><b>Metric:</b> BERTScore-F1 with mmBERT-base (layer 17, pinned weights), the official scorer; higher is better. <b>Uncertainty:</b> paired bootstrap over questions (2,000 resamples), 95% range; "real" means the whole range is on one side of zero. One seed per system.</p>
+
+  <h3>Main table</h3>
+  <div class="scroll"><table class="stack" id="maintab">
+   <thead><tr><th>System</th><th class="n">Task 2 dev</th><th class="n">Task 1 dev</th><th class="n">Devtest T2</th><th class="n">Devtest T1</th><th>Note</th></tr></thead>
+   <tbody>
+    <tr><td>Task baseline</td><td class="n">0.662</td><td class="n">0.626</td><td class="n">0.663</td><td class="n">0.663</td><td>Dev: 300 questions. Devtest: the organisers' baseline on the leaderboard.</td></tr>
+    <tr><td>Floor: copy the question</td><td class="n">0.659</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td>1,000 dev, no model</td></tr>
+    <tr><td>Best model, no photo</td><td class="n">0.711</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td>300 dev, text only (with the photo on the same 300: 0.745)</td></tr>
+    <tr><td>Whisper → text (cascade)</td><td class="n">—</td><td class="n">0.658</td><td class="n">—</td><td class="n">—</td><td>300 dev, new prompt, no fine-tuning</td></tr>
+    <tr><td>QLoRA, 550 examples</td><td class="n">0.725</td><td class="n">0.714</td><td class="n">—</td><td class="n">—</td><td>300 dev (Run A)</td></tr>
+    <tr><td>QLoRA, 2,000 examples</td><td class="n">0.736</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td>1,000 dev (Run B)</td></tr>
+    <tr><td>LoRA 16-bit, 2,000 examples</td><td class="n">0.738</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td>1,000 dev (Run B)</td></tr>
+    <tr style="background:var(--pomsoft)"><td><b>LoRA 16-bit, 7,025 examples</b></td><td class="n"><b>0.749</b></td><td class="n"><b>0.744</b></td><td class="n"><span class="pend">leaderboard</span></td><td class="n"><span class="pend">leaderboard</span></td><td>1,000 dev; best system. On the baseline's 300: 0.746 and 0.745</td></tr>
+    <tr><td>+ retrieval from training photos</td><td class="n">0.732</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td>300 dev; the same 300 without RAG: 0.745. Not used.</td></tr>
+    <tr><td>+ retrieval from Pearl, always 2</td><td class="n">0.737</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td>300 dev, outside knowledge. Not used.</td></tr>
+    <tr><td>MBR decoding (6 samples + greedy)</td><td class="n">0.747</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td>300 dev; same length as greedy (18.9 words). Not significant, not used.</td></tr>
+    <tr><td>Beam search, 4 beams</td><td class="n">0.708</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td>300 dev. Not used.</td></tr>
+    <tr><td>+ retrieval from Pearl, very similar only</td><td class="n">0.743</td><td class="n">—</td><td class="n">—</td><td class="n">—</td><td>300 dev; Pearl used for 23 of 300 (CLIP ≥ 0.85). Not used.</td></tr>
+   </tbody></table></div>
+  <p class="note">Rows marked 300 and 1,000 are on different question sets: compare them only through the paired tests below, which use the questions both systems answered. Devtest scores come from the leaderboard after upload.</p>
+
+  <div class="grid2" style="margin-top:22px">
+   <div class="dots">
+    <h3>Run B · all 1,000 dev · Task 2</h3>
+    <div id="runb"></div>
+    <div class="axis"><div></div><div><span>0.72</span><span>0.74</span><span>0.76</span></div><div></div></div>
+   </div>
+   <div>
+    <h3>Paired tests (same questions)</h3>
+    <div class="scroll"><table class="stack">
+     <thead><tr><th>Comparison</th><th class="n">Change</th><th class="n">95% range</th><th>Verdict</th></tr></thead>
+     <tbody>
+      <tr><td>QLoRA 550 → 2,000 examples (n = 300)</td><td class="n">+0.0128</td><td class="n">+0.0080 to +0.0176</td><td class="ok">real gain</td></tr>
+      <tr><td>LoRA 2,000 → 7,025 examples (n = 1,000)</td><td class="n">+0.0111</td><td class="n">+0.0085 to +0.0137</td><td class="ok">real gain</td></tr>
+      <tr><td>LoRA 16-bit vs QLoRA 4-bit, 2,000 (n = 1,000)</td><td class="n">+0.0017</td><td class="n">−0.0006 to +0.0040</td><td class="meh">no real difference</td></tr>
+      <tr><td>Best vs task baseline, Task 2 (n = 300)</td><td class="n">+0.0844</td><td class="n">+0.0775 to +0.0915</td><td class="ok">real gain</td></tr>
+      <tr><td>Best vs task baseline, Task 1 (n = 300)</td><td class="n">+0.1191</td><td class="n">+0.1121 to +0.1261</td><td class="ok">real gain</td></tr>
+      <tr><td>Best vs QLoRA 550, Task 2 (n = 300)</td><td class="n">+0.0215</td><td class="n">+0.0163 to +0.0271</td><td class="ok">real gain</td></tr>
+      <tr><td>Best vs QLoRA 550, Task 1 (n = 300)</td><td class="n">+0.0303</td><td class="n">+0.0249 to +0.0361</td><td class="ok">real gain</td></tr>
+      <tr><td>With photo vs no photo, Task 2 (n = 300)</td><td class="n">+0.0337</td><td class="n">+0.0279 to +0.0397</td><td class="ok">real gain</td></tr>
+      <tr><td>Training-photo RAG vs no RAG, Task 2 (n = 300)</td><td class="n">−0.0129</td><td class="n">−0.0179 to −0.0082</td><td class="bad">real loss</td></tr>
+      <tr><td>Pearl RAG, always 2, vs no RAG (n = 300)</td><td class="n">−0.0084</td><td class="n">−0.0125 to −0.0041</td><td class="bad">real loss</td></tr>
+      <tr><td>Pearl RAG, very similar only, vs no RAG (n = 300)</td><td class="n">−0.0020</td><td class="n">−0.0035 to −0.0007</td><td class="bad">real loss</td></tr>
+      <tr><td>MBR decoding (6 samples + greedy) vs greedy (n = 300)</td><td class="n">+0.0024</td><td class="n">−0.0004 to +0.0054</td><td class="meh">not sure</td></tr>
+      <tr><td>Beam search (4 beams) vs greedy (n = 300)</td><td class="n">−0.0373</td><td class="n">−0.0434 to −0.0313</td><td class="bad">real loss</td></tr>
+      <tr><td>Written minus spoken, best model (n = 1,000)</td><td class="n">+0.0052</td><td class="n">+0.0023 to +0.0080</td><td class="meh">small but real</td></tr>
+     </tbody></table></div>
+   </div>
+  </div>
+
+  <h3 style="margin-top:24px">The full ladder (Run A, 300 dev questions, each step against the one before)</h3>
+  <div class="scroll"><table class="stack" id="laddertab">
+   <thead><tr><th>Step</th><th>Idea and lecture</th><th class="n">Task 2</th><th class="n">change (95% range)</th><th class="n">Task 1</th><th class="n">change (95% range)</th></tr></thead>
+   <tbody></tbody></table></div>
+  <p class="note">Run B also measured BLEU, ROUGE-L and length on 1,000 dev: QLoRA 2,000: BLEU 11.2, ROUGE-L 0.222, 18.4 words. LoRA 2,000: 11.6, 0.228, 18.3. LoRA 7,025: <b>14.2, 0.253, 18.9 words</b> (gold median 20). All three metrics agree on the ranking.</p>
+ </div>
+</section>
+
+<style>
+.hw{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.hw ul{margin:8px 0 0;padding-left:18px}.hw li{margin:6px 0}
+.hw .good{background:light-dark(#e6f6f5,#0f2b30)}.hw .nogood{background:var(--pomsoft)}
+.err{border:1.5px dashed var(--pend);background:var(--pendsoft);border-radius:14px;padding:14px 16px}
+.err dl{display:grid;grid-template-columns:7em minmax(0,1fr);gap:4px 10px;margin:8px 0 0}.err dt{color:var(--muted);font-size:13.5px}.err dd{margin:0}
+@media(max-width:760px){.hw{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="analysis" style="background:var(--panel)">
+ <div class="wrap">
+  <span class="tag">Slide 5 · Analysis</span>
+  <h2>The model needs the gist and the style, not the exact words</h2>
+  <div class="hw">
+   <div class="card good"><h3>What helped</h3><ul>
+    <li><b>Fine-tuning (QLoRA, 550 examples):</b> +0.053 written, +0.056 spoken, the biggest single step.</li>
+    <li><b>Clean-up of the output:</b> +0.031 written, +0.043 spoken. Cutting the invented "Human:" turn cost nothing.</li>
+    <li><b>More data, twice:</b> +0.013 (550 → 2,000) and +0.011 (2,000 → 7,025), both real.</li>
+    <li><b>Right length:</b> the best model writes 18.9 words on average; gold is 20.</li>
+    <li><b>The photo:</b> the best model without the image drops to 0.711 (−0.034, real), so it really looks at the picture.</li>
+    <li><b>16-bit LoRA on a T4:</b> same quality as 4-bit, about 5× faster training (1.8 vs 8–9 s per example) and 2.4× faster answering. That is why it could see 7,025 examples in the same time.</li>
+   </ul></div>
+   <div class="card nogood"><h3>What did not</h3><ul>
+    <li><b>A longer, "be specific" prompt:</b> −0.020 written, −0.030 spoken. The model started guessing a country:<br><span class="ar">الصورة من مراكش، المغرب</span></li>
+    <li><b>Retrieved text examples in the prompt:</b> +0.003, not sure; they pulled answers towards "in Cairo, Egypt". Combined with fine-tuning: −0.008, a real loss.</li>
+    <li><b>Strict stop rules:</b> −0.005 written (real loss), only +0.004 spoken.</li>
+    <li><b>Whisper cascade for speech:</b> it helped before fine-tuning (+0.016), but after it the model hearing the audio directly is better (Whisper text into the fine-tuned model: −0.007, a real loss).</li>
+    <li><b>4-bit vs 16-bit:</b> no difference in quality (+0.002, not real).</li>
+    <li><b>Beam search (4 beams):</b> −0.037, a real loss: the most likely answer is safer but less specific. <b>MBR</b> (6 samples, picked by the official scorer): +0.002, not significant, at 6× the cost.</li>
+    <li><b>Retrieval from training photos (RAG):</b> −0.013, a real loss. No dev photo is in train, so the 2 "similar" photos show other places, and their answers likely pull the model towards the wrong details.</li>
+    <li><b>Retrieval from Pearl (outside knowledge):</b> also a loss, but smaller: −0.008 when always used, −0.002 when only very similar photos were used (23 of 300 questions). The closer the retrieved photo, the smaller the harm, but it never helped: the fine-tuned model was never trained to use extra context, and long formal-Arabic captions mostly distract it.</li>
+   </ul></div>
+  </div>
+
+  <div class="grid2" style="margin-top:18px">
+   <div class="card" style="background:var(--bg)"><h3>Hearing vs reading</h3>
+    <p>The gap between written and spoken questions shrank from <b>0.036</b> (baseline) to <b>0.011</b> after fine-tuning (300 dev), and to only <b>0.005</b> for the best model (all 1,000 dev; small but real). Whisper mishears about a quarter of the words (word error rate 23.8%), yet answer quality hardly changes with how badly a question was heard: F1 0.663 for the best-heard group, 0.650 for the worst. The model mostly needs the gist of the question plus the photo.</p></div>
+   <div class="card" style="background:var(--bg)"><h3>Language and culture</h3>
+    <div class="scroll"><table>
+     <thead><tr><th>Region named (best model, 1,000 dev)</th><th class="n">n</th><th class="n">Task 2</th><th class="n">Task 1</th></tr></thead>
+     <tbody><tr><td>Africa (Egypt, Morocco, …)</td><td class="n">96</td><td class="n">0.761</td><td class="n">0.760</td></tr>
+     <tr><td>Gulf / Levant / Iraq</td><td class="n">219</td><td class="n">0.766</td><td class="n">0.760</td></tr>
+     <tr><td>No place named</td><td class="n">683</td><td class="n">0.742</td><td class="n">0.737</td></tr></tbody></table></div>
+    <p>African and Gulf/Levant items score about the same, so there is no sign that one region is harder. Items that name a place score about 0.02 higher than those that name none: the open "what does this show" questions are the hard ones. Before fine-tuning, the gap was in the <i>language</i> (formal Arabic or English, invented dialogue); after it, the remaining errors are mostly <i>knowledge</i>: naming the exact place, dish or event.</p></div>
+  </div>
+
+  <h3 style="margin-top:22px">Two real mistakes (to fill from the final answers)</h3>
+  <div class="grid2">
+   <div class="err"><b>Error 1</b> <span class="pend">pending</span><dl><dt>Question</dt><dd>…</dd><dt>Prediction</dt><dd>…</dd><dt>Gold</dt><dd>…</dd><dt>What went wrong</dt><dd>e.g. right description, wrong country (a guessed "Egypt")</dd></dl></div>
+   <div class="err"><b>Error 2</b> <span class="pend">pending</span><dl><dt>Question</dt><dd>…</dd><dt>Prediction</dt><dd>…</dd><dt>Gold</dt><dd>…</dd><dt>What went wrong</dt><dd>e.g. a misheard word in Task 1 that changed the question</dd></dl></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="limits">
+ <div class="wrap">
+  <span class="tag">Slide 6 · Limitations and conclusions</span>
+  <h2>Honest limits, and what we would try next</h2>
+  <div class="grid3">
+   <div class="card"><h3>Limitations</h3><ul style="margin:6px 0 0;padding-left:18px">
+    <li>One seed per system; the ranges cover question sampling, not training randomness. (Answering is reproducible: the same model on Kaggle and on Colab gave identical scores to 4 decimals.)</li>
+    <li>Early steps used 300 dev questions; only Run B and later use all 1,000.</li>
+    <li>Train and dev speech is synthetic; the real test uses human voices, which are usually harder.</li>
+    <li>BERTScore is generous: copying the question scores 0.659, almost the task baseline (0.662). It cannot judge if a cultural fact is right. No human evaluation.</li>
+    <li>Region labels come from a keyword list.</li>
+    <li>Only a 3B model, one pass, no tuning of settings: free GPUs (30 h a week).</li>
+   </ul></div>
+   <div class="card"><h3>Ethics</h3><ul style="margin:6px 0 0;padding-left:18px">
+    <li><b>Licences:</b> only the task's data, used under its terms; open-weight models only. Pearl is gated (CC BY-NC-ND 4.0): used only as a retrieval source for research, never for training, and not redistributed.</li>
+    <li><b>Bias:</b> the model over-guesses Egypt and Cairo, and can flatten different Arab cultures into one.</li>
+    <li><b>Misuse:</b> fluent, confident dialect answers can spread wrong cultural "facts"; synthetic voices should not be mistaken for real speakers.</li>
+    <li><b>Consent:</b> photos may show people; answers should describe the scene, not identify them.</li>
+   </ul></div>
+   <div class="card"><h3>Next steps</h3><ul style="margin:6px 0 0;padding-left:18px">
+    <li>All 8,875 filtered examples, two passes.</li>
+    <li>A bigger model (7B) with the same recipe.</li>
+    <li>Teach the model to use retrieved context: fine-tune with Pearl or training-set context in the prompt (retrieval added only at answer time hurt).</li>
+    <li>Test on human voices.</li>
+    <li>A few fixed examples in the prompt; MBR with more samples (6 gave only +0.002).</li>
+   </ul></div>
+  </div>
+  <div class="rq" style="margin-top:16px"><b>Takeaways.</b> Main finding: for this task, data beats prompting. Each step up in training data helped, while prompt tricks, text examples, retrieval (from our training photos or from Pearl) and smarter decoding hurt or did nothing. Lesson for someone repeating it: on a T4, train LoRA in 16-bit, not 4-bit; same quality, about 5× faster, so you can use far more data. <b>Contribution:</b> we show that a 3B open model fine-tuned with LoRA only on written Egyptian Arabic questions also answers spoken ones, shrinking the reading-vs-hearing gap from 0.036 to 0.005.</div>
+ </div>
+</section>
+
+<style>
+.qa details{background:var(--panel);border-radius:12px;padding:12px 16px;margin:8px 0}
+.qa summary{cursor:pointer;font-weight:600;min-height:28px}.qa p{margin:8px 0 2px}
+.comp td:first-child{white-space:nowrap}
+</style>
+<section class="band qa" id="qa" style="background:var(--panel)">
+ <div class="wrap">
+  <span class="tag">Slide 7 · Questions (5 minutes)</span>
+  <h2>Questions an examiner is likely to ask</h2>
+  <details><summary>Is QLoRA full fine-tuning?</summary><p>No. QLoRA keeps the whole model frozen (stored in 4-bit) and trains small LoRA adapters: 29.9 M parameters, about 1% of the language model. LoRA is the same, but with the frozen model in 16-bit. Full fine-tuning would update all weights and does not fit on a 16 GB T4 for this model.</p></details>
+  <details><summary>How do you know a gain is real and not noise?</summary><p>Every comparison is paired: both systems answer the same questions, and we bootstrap the per-question differences 2,000 times. If the whole 95% range is above zero, we call it a real gain. More data passed this test twice; 4-bit vs 16-bit did not.</p></details>
+  <details><summary>Why did retrieval (RAG) hurt?</summary><p>No dev photo appears in the training set, so the two "most similar" training photos show other places or events. Their answers add confident but wrong details, and BERTScore punishes those: −0.013 on 300 questions, a real loss. We then tried an outside source, Pearl: it hurt less (−0.008, or −0.002 when only very similar photos were used) but still did not help. The model was fine-tuned without any context in its prompt, so it would need to be trained to use retrieved text.</p></details>
+  <details><summary>Why did the better-written prompt hurt?</summary><p>Asking the model to "be specific" and name places made it guess a country when it did not know one ("the photo is from Marrakesh, Morocco"). BERTScore punishes these confident wrong details. Fine-tuning taught the style from real answers instead.</p></details>
+  <details><summary>Why does a model trained on text answer spoken questions?</summary><p>Speech goes through the audio encoder into the same language model, and the adapters sit in that language model. What they learned (dialect, length, style, when to stop) does not depend on how the question arrived.</p></details>
+  <details><summary>Why Egyptian Arabic, if the photos are from the whole Arab world?</summary><p>The track fixes the answer language, not the region: the questions and answers are in Egyptian Arabic, but they ask about Saudi, Moroccan, Levantine and other cultures. That is exactly the challenge: dialect and cultural knowledge together.</p></details>
+  <details><summary>Is BERTScore a good metric here?</summary><p>It rewards meaning, not exact words, which suits free-form dialect answers. But it is generous: copying the question as the "answer" already scores 0.659, almost the task baseline (0.662). So the useful range is narrow, and our gains of +0.084 (written) and +0.119 (spoken) are large within it.</p></details>
+  <details><summary>Why is 16-bit LoRA faster than 4-bit on these GPUs?</summary><p>The T4 runs fp16 natively but only emulates bf16, and 4-bit weights must be unpacked at every step. LoRA in fp16 avoids both: about 1.8 s per training example against 8–9 s.</p></details>
+  <details><summary>Where is the code?</summary><p>Kaggle and Colab notebooks plus results in a GitHub repository (<code>Safi222/mmcqa-arz</code>). Everything is seeded (2027) and every answer file is saved. The final run gave identical scores on Kaggle and on Colab.</p></details>
+ </div>
+</section>
+
+<style>
+.todo li{margin:6px 0}.todo{columns:2;column-gap:28px;padding-left:18px}
+@media(max-width:700px){.todo{columns:1}}
+</style>
+<section class="band" id="todo">
+ <div class="wrap">
+  <h2>Still to fill after the final run</h2>
+  <p class="lead">Everything else is in. These come after the leaderboard upload.</p>
+  <ul class="todo">
+   <li>Leaderboard devtest score and rank, Task 2 (<code>submit_task2_arz.zip</code>)</li>
+   <li>Leaderboard devtest score and rank, Task 1 (<code>submit_task1_arz.zip</code>)</li>
+   <li>Two real error examples (question, prediction, gold)</li>
+  </ul>
+ </div>
+</section>
+<div class="tile" aria-hidden="true"></div>
+
+<script>
+{
+const pos = (v, lo, hi) => Math.max(0, Math.min(100, (v - lo) / (hi - lo) * 100));
+const fmt = v => (v + 1e-9).toFixed(3);
+const T2 = [["Baseline", .6618, ""], ["+ clean-up", .6931, "up"], ["+ stop rules", .6881, ""], ["+ new prompt", .6681, ""],
+  ["+ text examples", .6713, ""], ["+ QLoRA (550)", .7247, "up"], ["+ examples + QLoRA", .7168, ""], ["Final: LoRA, 7,025", .7462, "best"]];
+const T1 = [["Baseline (audio)", .6255, ""], ["+ clean-up", .6682, "up"], ["+ stop rules", .6725, "up"], ["+ new prompt", .6428, ""],
+  ["Whisper → text", .6584, "up"], ["+ QLoRA (550), audio", .7142, "up"], ["Whisper → QLoRA", .7071, ""], ["Final: LoRA, 7,025", .7445, "best"]];
+const rows = (d, lo, hi) => d.map(([l, v, c]) => `<div class="row ${c}"><span class="lab">${l}</span><span class="trk">${v == null ? "" : `<i class="dot" style="left:${pos(v, lo, hi)}%"></i>`}</span><span class="val">${v == null ? "pending" : fmt(v)}</span></div>`).join("");
+document.getElementById("lad2").innerHTML = rows(T2, .60, .76);
+document.getElementById("lad1").innerHTML = rows(T1, .60, .76);
+document.getElementById("runb").innerHTML = rows([["QLoRA 4-bit, 2,000", .7363, ""], ["LoRA 16-bit, 2,000", .7379, "up"], ["LoRA 16-bit, 7,025", .7491, "best"]], .72, .76)
+  ;
+
+const bars = (el, d, max, two) => document.getElementById(el).innerHTML = d.map(([l, a, b]) =>
+  two ? `<div class="br"><span>${l}</span><span><div class="bt tr" style="width:${a / max * 100}%"></div><div class="bt dv" style="width:${b / max * 100}%;margin-top:3px"></div></span><span class="v">${a.toFixed(0)}% <br>${b.toFixed(0)}%</span></div>`
+      : `<div class="br"><span>${l}</span><span><div class="bt dv" style="width:${a / max * 100}%"></div></span><span class="v">${a}</span></div>`).join("");
+bars("regbars", [["No place named", 55.1, 68.3], ["Gulf / Levant / Iraq", 32.3, 21.9], ["Africa", 12.0, 9.6], ["Mixed", 0.6, 0.2]], 70, true);
+bars("ctrybars", [["Saudi Arabia", 35], ["Egypt", 30], ["Qatar", 25], ["UAE", 24], ["Morocco", 23], ["Palestine", 21], ["Jordan", 19], ["Lebanon", 17]], 36, false);
+
+const L = [["E0 Baseline", "The organisers' script and prompt", .6618, null, .6255, null],
+  ["E1 Clean-up", "Cut invented turns and repeats (decoding, LM lectures)", .6931, ["+0.031", "+0.028 to +0.035", "ok"], .6682, ["+0.043", "+0.039 to +0.046", "ok"]],
+  ["E2 Stop rules", "Stop at end of turn, no repeated 4-grams", .6881, ["−0.005", "−0.008 to −0.001", "bad"], .6725, ["+0.004", "+0.002 to +0.007", "ok"]],
+  ["E3 New prompt", "Arab world, Egyptian dialect, about 20 words, be specific (prompting)", .6681, ["−0.020", "−0.026 to −0.014", "bad"], .6428, ["−0.030", "−0.036 to −0.023", "bad"]],
+  ["E4 Text examples", "5 similar training Q&A found by text similarity (in-context learning)", .6713, ["+0.003", "−0.003 to +0.010", "meh"], null, null],
+  ["W Whisper cascade", "Speech to text first, then the text model (vs E3)", null, null, .6584, ["+0.016", "+0.009 to +0.022", "ok"]],
+  ["E6 QLoRA (550)", "Answer-only fine-tuning, 4-bit (post-training); vs E4 / vs W", .7247, ["+0.053", "+0.047 to +0.060", "ok"], .7142, ["+0.056", "+0.049 to +0.062", "ok"]],
+  ["E7 / W6", "E6 + text examples; Whisper text into the QLoRA model (vs E6)", .7168, ["−0.008", "−0.013 to −0.003", "bad"], .7071, ["−0.007", "−0.013 to −0.001", "bad"]]];
+const ch = d => d ? `<span class="${d[2]}">${d[0]}</span><br><small class="meh">${d[1]}</small>` : "";
+document.querySelector("#laddertab tbody").innerHTML = L.map(([s, i, a, da, b, db]) =>
+  `<tr><td><b>${s}</b></td><td>${i}</td><td class="n">${a == null ? "—" : a.toFixed(4)}</td><td class="n">${ch(da)}</td><td class="n">${b == null ? "—" : b.toFixed(4)}</td><td class="n">${ch(db)}</td></tr>`).join("");
+}
+</script>
+</body>
+</html>

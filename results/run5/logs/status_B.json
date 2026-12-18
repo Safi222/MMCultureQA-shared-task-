@@ -1,0 +1,55 @@
+{
+ "job": "B",
+ "started": 1797337324.449014,
+ "stages": {
+  "B1": {
+   "adapter": "lora64_2000",
+   "examples": 2000,
+   "planned": 2000,
+   "complete": true,
+   "examples_total": 2000,
+   "lr": 0.0002,
+   "warmup": 10,
+   "minutes": 62.2,
+   "s_per_example": 1.86,
+   "peak_gb": {
+    "gpu0": 11.47
+   },
+   "loss_last50": 1.4998,
+   "eval": "complete"
+  },
+  "B2": {
+   "adapter": "lora64_7025",
+   "examples": 5025,
+   "planned": 5025,
+   "complete": true,
+   "examples_total": 7025,
+   "lr": 0.00015,
+   "warmup": 0,
+   "minutes": 156.0,
+   "s_per_example": 1.86,
+   "peak_gb": {
+    "gpu0": 11.48
+   },
+   "loss_last50": 1.2352,
+   "eval": "complete"
+  },
+  "B3": {
+   "adapter": "lora64_full_ep1",
+   "examples": 1850,
+   "planned": 1850,
+   "complete": true,
+   "examples_total": 8875,
+   "lr": 0.00015,
+   "warmup": 0,
+   "minutes": 57.3,
+   "s_per_example": 1.86,
+   "peak_gb": {
+    "gpu0": 11.48
+   },
+   "loss_last50": 1.163,
+   "eval": "complete"
+  }
+ },
+ "finished": 1797361206.0032072
+}

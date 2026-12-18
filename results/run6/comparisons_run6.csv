@@ -1,0 +1,5 @@
+comparison,base,new,n,change,low,high,verdict
+"C1 vs Run 1's lora16_2000: 7B vs 3B, same data",lora16_2000,q7b_lora16_2000,1000,0.0089,0.0062,0.0114,real gain
+"C1 vs Run 1's best (3B, 7,025 examples)",lora16_7025,q7b_lora16_2000,1000,-0.0023,-0.0051,0.0007,not sure
+C2 vs C1: more data (7B),q7b_lora16_2000,q7b_lora16_8875,1000,0.013,0.0102,0.016,real gain
+"C2 vs Run 1's best (3B, 7,025 examples)",lora16_7025,q7b_lora16_8875,1000,0.0107,0.008,0.0136,real gain

@@ -1,0 +1,4 @@
+comparison,base,new,n,change,low,high,verdict
+D1 vs Run 6's 7B (1 pass): a 2nd pass,q7b_lora16_8875,q7b_lora16_full_ep2,1000,0.0054,0.0028,0.008,real gain
+"D1 vs Run 5's best 3B (2 passes): 7B vs 3B, same training",lora16_full_ep2,q7b_lora16_full_ep2,1000,0.0064,0.0037,0.0093,real gain
+D1 vs Run 1's best (submitted),lora16_7025,q7b_lora16_full_ep2,1000,0.0161,0.0129,0.0193,real gain

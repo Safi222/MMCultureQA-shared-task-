@@ -1,0 +1,57 @@
+{
+ "job": "main",
+ "started": 1797337496.918074,
+ "stages": {
+  "C1": {
+   "adapter": "q7b_lora16_2000",
+   "examples": 2000,
+   "planned": 2000,
+   "complete": true,
+   "examples_total": 2000,
+   "lr": 0.0002,
+   "warmup": 10,
+   "minutes": 112.3,
+   "s_per_example": 3.37,
+   "peak_gb": {
+    "gpu0": 9.76,
+    "gpu1": 8.89
+   },
+   "loss_last50": 1.4283,
+   "eval": "complete"
+  },
+  "C2": {
+   "adapter": "q7b_lora16_8875",
+   "examples": 6875,
+   "planned": 6875,
+   "complete": true,
+   "examples_total": 8875,
+   "lr": 0.00015,
+   "warmup": 0,
+   "minutes": 384.2,
+   "s_per_example": 3.35,
+   "peak_gb": {
+    "gpu0": 9.77,
+    "gpu1": 8.9
+   },
+   "loss_last50": 1.1001,
+   "eval": "complete"
+  }
+ },
+ "model": {
+  "mode": "fp16",
+  "dtype": "torch.float16",
+  "lm_layers_config": 28,
+  "lm_layers_found": 28,
+  "lora_modules": 196,
+  "trainable_M": 40.4,
+  "placement": {
+   "0": 15,
+   "1": 19
+  },
+  "peak_after_load_gb": {
+   "gpu0": 8.75,
+   "gpu1": 8.05
+  }
+ },
+ "finished": 1797372719.9103131
+}
