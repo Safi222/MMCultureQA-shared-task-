@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MMCultureQA paper brief</title>
+<meta name="claude:search" content="A long reference page with everything needed to write a SemEval-2027 system description paper for MMCultureQA Tasks 1 and 2 (spoken and written questions) in Egyptian Arabic. It lists the organisers' paper rules, the system, training settings, results, significance tests and an error analysis. It looks like a dark blue research brief with bar charts of scores and tables. Also known as a paper fact sheet or report context.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&family=Noto+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--bg2:#0e2d4d;--ink:#ffffff;--soft:#c9dcee;--sky:#8fd3ff;--pink:#ff5c8a;--line:rgba(143,211,255,.22)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Hanken Grotesk","Noto Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+.alt{background:var(--bg2)}
+h1{font-weight:300;font-size:clamp(34px,5.2vw,52px);line-height:1.05;margin:0 0 18px;letter-spacing:-.01em}
+h2{font-weight:600;font-size:clamp(24px,3vw,32px);line-height:1.15;margin:0 0 6px}
+h3{font-weight:600;font-size:19px;margin:28px 0 8px;color:var(--sky)}
+.part{color:var(--sky);font-size:15px;margin:0 0 4px}
+p,li{color:var(--soft);max-width:72ch}
+strong{color:var(--ink)}
+a{color:var(--sky)}
+ul{padding-left:1.2em}
+li{margin:4px 0}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,56px);align-items:start}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+.lead{font-size:18px;color:var(--soft)}
+.figs{display:flex;flex-wrap:wrap;gap:12px 32px;margin:22px 0}
+.fig b{display:block;font-size:clamp(34px,4vw,46px);font-weight:300;line-height:1;color:var(--ink)}
+.fig span{font-size:14px;color:var(--soft)}
+.fig.k b{color:var(--pink)}
+.todo{background:rgba(255,92,138,.12);border-left:3px solid var(--pink);padding:12px 16px;margin:18px 0;color:var(--ink)}
+.todo li{color:var(--ink)}
+.chart{background:rgba(255,255,255,.04);padding:18px 18px 14px}
+.chart h3{margin:0 0 12px;color:var(--ink)}
+.row{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr) 4.2em;gap:10px;align-items:center;margin:5px 0;font-size:14.5px}
+.row .lab{color:var(--soft);line-height:1.25}
+.row .tr{height:16px;background:rgba(143,211,255,.08);position:relative}
+.row .b{position:absolute;top:0;bottom:0;left:0;background:var(--sky)}
+.row.sub .b{background:var(--pink)}
+.sp .row .b{background:#3ddbb0}.sp .row{margin-bottom:12px}
+.row.sub .lab,.row.sub .v{color:var(--ink);font-weight:600}
+.row .v{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr) 4em}.row .lab{grid-column:1/-1}}
+.note{font-size:13.5px;color:var(--soft);margin-top:10px}
+nav.scroll{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;padding:8px max(5vw,16px);white-space:nowrap}
+nav.scroll a{flex:none;color:var(--soft);text-decoration:none;padding:10px 12px;font-size:14.5px}
+nav.scroll a:hover,nav.scroll a:focus-visible{color:var(--ink);outline:2px solid var(--sky)}
+@media(max-width:900px){nav.scroll{position:static}}
+pre,.scroll{overflow-x:auto}
+code{overflow-wrap:anywhere;font-size:.92em;color:var(--sky)}
+pre{background:#061a2e;padding:14px 16px;font-size:13.5px;line-height:1.5;color:#dbeafe;margin:0}
+.code{position:relative;margin:10px 0 16px}
+.code button,.copy{position:absolute;top:6px;right:6px;min-height:36px;padding:6px 12px;background:var(--sky);color:#0a2540;border:0;font:600 14px "Hanken Grotesk",sans-serif;cursor:pointer}
+button:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+blockquote{margin:10px 0;padding:14px 18px;background:rgba(255,255,255,.05);border-left:3px solid var(--sky);color:var(--ink);position:relative;padding-right:84px}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 14px}
+th{text-align:left;font-weight:600;color:var(--sky);border-bottom:1px solid var(--sky);padding:8px 10px 6px}
+td{border-bottom:1px solid var(--line);padding:7px 10px;color:var(--soft);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.hi td{color:var(--ink);font-weight:600}
+tr.hi td:first-child{box-shadow:inset 3px 0 0 var(--pink)}
+.ar{font-family:"Noto Sans Arabic",sans-serif;direction:rtl;unicode-bidi:isolate}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px 40px}
+.abl{margin:8px 0 18px}
+.arow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,15em) 9.5em;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.arow .lab{color:var(--soft);line-height:1.3}
+.arow .lab small{display:block;color:var(--soft);opacity:.8;font-size:13px}
+.dv{position:relative;height:14px;background:rgba(143,211,255,.06)}
+.dv::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--soft)}
+.dv i{position:absolute;top:0;bottom:0}
+.dv i.g{background:var(--sky)}.dv i.l{background:var(--pink)}.dv i.z{background:rgba(201,220,238,.45)}
+.arow .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-size:14px;line-height:1.3}
+.arow .v small{display:block;color:var(--soft);font-size:13px}
+@media(max-width:620px){.arow{grid-template-columns:minmax(0,1fr) 8.5em}.arow .lab{grid-column:1/-1}}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13.5px;color:var(--soft);margin:4px 0 6px}
+.legend i{display:inline-block;width:12px;height:12px;margin-right:6px;vertical-align:-1px}
+footer{font-size:14px;color:var(--soft)}
+@media(max-width:600px){table{font-size:13.5px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--sky)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="band">
+ <div class="wrap hero">
+  <div>
+   <p class="part">SemEval-2027 Task 6 · MMCultureQA · Task 1 (spoken) and Task 2 (written) · Egyptian Arabic (arz)</p>
+   <h1>Training beat prompting: one LoRA-tuned Qwen2.5-Omni answers written and spoken Egyptian Arabic questions</h1>
+   <p class="lead">Everything needed to write the system description paper: the organisers' rules, the system, every result with its significance test, and an error analysis. I entered <strong>both tasks</strong> in the Egyptian Arabic track, and the paper covers both. Most experiments were run on Task 2; Task 1 uses the same fine-tuned model with the spoken question as input.</p>
+   <div class="figs">
+    <div class="fig"><b>0.746</b><span>devtest F1, Submission 1 (rank 17)</span></div>
+    <div class="fig k"><b>0.765</b><span>Task 2 dev F1, best system (7B)</span></div>
+    <div class="fig"><b>0.744</b><span>Task 1 dev F1, spoken questions, no audio training</span></div>
+   </div>
+   <div class="todo"><strong>Instructions for Claude when drafting from this page:</strong>
+    <ul>
+     <li>Use only the numbers on this page and do not invent results.</li>
+     <li>If the paper needs something that isn't here, say so and leave a placeholder such as <code>[TODO: …]</code>.</li>
+     <li>Write in the ACL style: concise, past tense for experiments, every claim backed by a number from this page.</li>
+    </ul>
+   </div>
+  </div>
+  <div class="chart">
+   <h3>Task 2 (written): how each step changed dev F1</h3>
+   <div id="ladder"></div>
+   <p class="note">Pink rows are the leaderboard submissions. The bars start at 0.64. The baseline and QLoRA-550 rows used 300 dev questions; the others used all 1,000.</p>
+  </div>
+ </div>
+</header>
+
+<nav class="scroll" aria-label="Sections">
+ <a href="#rules">Paper rules</a><a href="#task">Task and data</a><a href="#resources">Resources</a><a href="#system">System</a><a href="#submissions">Submissions</a><a href="#results">Results</a><a href="#ablations">Ablations</a><a href="#spoken">Written vs spoken</a><a href="#errors">Error analysis</a><a href="#compute">Compute</a><a href="#limits">Limitations</a><a href="#refs">References</a><a href="#layout">4-page plan</a>
+</nav>
+
+<section class="band alt" id="rules">
+ <div class="wrap">
+  <p class="part">Part A</p>
+  <h2>The organisers' rules: 4 pages, ACL template, cite OASIS</h2>
+  <p>Source: <a href="https://mmcultureqa-semeval27.github.io/submission/">mmcultureqa-semeval27.github.io/submission</a></p>
+  <div class="cols">
+   <div>
+    <h3>Format and process</h3>
+    <ul>
+     <li><strong>Length:</strong> up to 4 pages of main content, plus unlimited pages for references and appendices.</li>
+     <li><strong>Template:</strong> <a href="https://github.com/acl-org/acl-style-files">ACL style files</a> and the SemEval-2027 instructions.</li>
+     <li><strong>Review:</strong> single-blind. Include all authors' names and affiliations.</li>
+     <li><strong>Where:</strong> <a href="https://openreview.net/group?id=aclweb.org/ACL/2027/Workshop/SemEval_Task-6">OpenReview</a>. Accepted papers go into the SemEval-2027 proceedings in the ACL Anthology.</li>
+     <li><strong>Every team must submit a paper.</strong> One paper covering both tasks is encouraged, and this paper covers both.</li>
+    </ul>
+    <h3>Dates</h3>
+    <ul>
+     <li>Test-set evaluation: 10–31 January 2027</li>
+     <li>Paper deadline: February 2027 (exact date to be announced)</li>
+     <li>Notification: March 2027 · Camera-ready: April 2027</li>
+     <li>Workshop: summer 2027, at ACL 2027 in Kyoto</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Team name and title</h3>
+    <ul>
+     <li>A short, fictional, one-word team name, not an author's name. Use the same one on registration, the leaderboard and the paper. <code>[TODO: team name]</code></li>
+     <li>Format: <code>&lt;Team Name&gt; at SemEval-2027 Task 6: &lt;Your Contribution&gt;</code></li>
+     <li>Ideas: “… One Fine-Tuned Omni-Modal Model for Written and Spoken Egyptian Arabic Visual QA” or “… Data, Passes and Scale Beat Prompting and Retrieval for Egyptian Arabic Visual QA”.</li>
+    </ul>
+    <h3>Recommended outline</h3>
+    <ul>
+     <li>Abstract and introduction: approach, findings, tasks and languages entered.</li>
+     <li>Data and resources: training data, preprocessing, external resources.</li>
+     <li>System: model choices, components, differences between submitted runs.</li>
+     <li>Experiments: model versions, prompts, training settings, evaluation details.</li>
+     <li>Results and analysis: official scores, <strong>later experiments clearly separated</strong>, ablations and errors.</li>
+     <li>Conclusion: limitations and lessons learned.</li>
+    </ul>
+   </div>
+  </div>
+  <h3>Must include</h3>
+  <ul>
+   <li>A disclosure of any closed-model use. <strong>Mine: none</strong> (see <a href="#resources">Resources</a>).</li>
+   <li>Enough detail to reproduce the work. Public code is strongly encouraged; the organisers may ask for it.</li>
+   <li>Before uploading, check the page count, author information, title, required citations, resource disclosures and PDF rendering.</li>
+   <li>Confirm the participation rules were followed: only open-weight models at inference, closed models only for feature extraction or augmentation before inference, public external data only, no leakage of evaluation data. Inference strategies such as MBR are allowed.</li>
+  </ul>
+  <h3>Required citations</h3>
+  <ul>
+   <li>MMCultureQA task overview paper: to be announced. <code>[TODO]</code></li>
+   <li>SemEval shared-task dataset paper: to be announced. <code>[TODO]</code></li>
+   <li><strong>OASIS (mandatory):</strong></li>
+  </ul>
+  <div class="code"><button type="button" data-copy="bib1">Copy</button><pre id="bib1">@article{alam2025everydaymmqa,
+  title   = "{OASIS}: A Multilingual and Multimodal Dataset for Culturally Grounded Spoken Visual {QA}",
+  author  = {Alam, Firoj and Shahroor, Ali Ezzat and Hasan, Md. Arid and Ali, Zien Sheikh and Bhatti, Hunzalah Hassan and Kmainasi, Mohamed Bayan and Chowdhury, Shammur Absar and Mousi, Basel and Dalvi, Fahim and Durrani, Nadir and Milic-Frayling, Natasa},
+  journal = {arXiv preprint arXiv:2510.06371},
+  year    = {2025} }</pre></div>
+  <p>Optional, cite “when relevant”. It fits the error analysis, where the model names plausible but wrong entities:</p>
+  <div class="code"><button type="button" data-copy="bib2">Copy</button><pre id="bib2">@inproceedings{mousi-etal-2026-correct,
+  title     = {Once Correct, Still Wrong: Counterfactual Hallucination in Multilingual Vision-Language Models},
+  author    = {Mousi, Basel and Dalvi, Fahim and Chowdhury, Shammur Absar and Alam, Firoj and Durrani, Nadir},
+  booktitle = {Findings of the Association for Computational Linguistics: ACL 2026},
+  year      = {2026}, pages = {4763--4788},
+  url       = {https://aclanthology.org/2026.findings-acl.234/} }</pre></div>
+ </div>
+</section>
+
+<section class="band" id="task">
+ <div class="wrap">
+  <p class="part">Part B · 1</p>
+  <h2>The tasks: a photo and a question, written or spoken, in; one or two sentences of Egyptian Arabic out</h2>
+  <div class="cols">
+   <ul>
+    <li><strong>Input:</strong> a photo from the Arab world (MENA) and a question in Egyptian Arabic: <em>written</em> in Task 2 (Textual Visual QA), <em>spoken</em> as an audio recording in Task 1 (Spoken Visual QA).</li>
+    <li><strong>Output:</strong> a free-text answer of one or two sentences in Egyptian Arabic.</li>
+    <li><strong>Data:</strong> <code>QCRI/MMCQA-SemEval27</code>, MENA region, arz track, downloaded with the official <code>mmcultureqa</code> scripts. Each row has <code>id, image, question, answer</code>.</li>
+    <li><strong>Splits:</strong> train 10,000 rows · dev 1,000 (answers public) · devtest 1,000 (answers hidden, used for the leaderboard). Dev and devtest share no ids, and no dev photo appears in train.</li>
+    <li><strong>Task 1:</strong> the same dev and devtest items (same ids and photos), with the question as audio (<code>sqa</code> rows: <code>id, image, audio, answer</code>). The training split has no audio, so all training used written questions.</li>
+    <li><strong>Metric:</strong> official BERTScore-F1 (mmBERT-base, layer 17, pinned weights; higher is better). BLEU and ROUGE-L are also reported.</li>
+   </ul>
+   <ul>
+    <li>Gold answers have a median of 20 words.</li>
+    <li>833 of the 1,000 dev questions are “what” questions (<span class="ar">إيه</span>).</li>
+    <li>Country keywords in the question or gold answer: 68% of dev items name no place, 22% are about the Gulf, Levant or Iraq, and 10% about Africa.</li>
+    <li>Most-named countries: Saudi Arabia 35 · Egypt 30 · Qatar 25 · UAE 24 · Morocco 23.</li>
+    <li>About half the questions aren't about Egypt, yet every answer must be in Egyptian Arabic.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="resources">
+ <div class="wrap">
+  <p class="part">Part B · 2</p>
+  <h2>Resources: open-weight models only, no closed models, official training data only</h2>
+  <div class="cols">
+   <ul>
+    <li><strong>Models (all open-weight):</strong> Qwen2.5-Omni-3B and -7B, the “thinker” (text-output) part only. mmBERT-base inside the official scorer. CLIP ViT-B/32, used only in the retrieval ablations. Whisper large-v3-turbo, used only in a Task 1 ablation (a speech-to-text cascade, word error rate 23.8%); it is not part of the submitted system.</li>
+    <li><strong>Closed models: none,</strong> at any stage: no augmentation, no feature extraction, no inference.</li>
+    <li><strong>Training data:</strong> only the official arz train split. Nothing was trained on dev or devtest. Dev was used only for model selection and ablations.</li>
+   </ul>
+   <ul>
+    <li><strong>External data:</strong> Pearl (<code>UBC-NLP/PEARL</code>, CC BY-NC-ND 4.0), used only as a retrieval source at answer time in a <em>negative ablation</em>. It is not part of any submitted system and was never trained on. It shares 0 exact and 0 near-duplicate (CLIP ≥ 0.95) photos with dev or devtest.</li>
+    <li><strong>Compute:</strong> free cloud GPUs only (Kaggle 2× NVIDIA T4 16 GB; Google Colab 1× T4).</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="system">
+ <div class="wrap">
+  <p class="part">Part B · 3</p>
+  <h2>The system: the Qwen2.5-Omni-7B thinker with LoRA, trained on answers only, in 3 stages</h2>
+  <div class="cols">
+   <div>
+    <h3>Model</h3>
+    <ul>
+     <li><strong>Backbone:</strong> the Qwen2.5-Omni-7B thinker in fp16, vision encoder frozen. The model is split over 2× T4 with <code>device_map="auto"</code> (at most 12 GiB on GPU 0 and 14 GiB on GPU 1). Peak memory: 9.8 / 8.9 GB.</li>
+     <li><strong>Image:</strong> at most 512·28·28 pixels (<code>max_pixels</code> of the Qwen processor).</li>
+     <li><strong>LoRA:</strong> r = 16, α = 32, dropout 0.05, on the q, k, v, o, gate, up and down projections of all 28 language-model layers: 196 modules, 40.4 M trainable parameters. On the 3B model: 36 layers, 29.9 M parameters.</li>
+     <li><strong>Objective:</strong> cross-entropy on the <strong>answer tokens only</strong>, with the prompt masked out. Each answer ends with <code>&lt;|im_end|&gt;</code> so the model learns to stop.</li>
+     <li><strong>Optimisation:</strong> AdamW (weight decay 0), linear learning-rate decay, 1 example per step, gradient accumulation 8, gradient clipping 1.0. fp16 autocast with a gradient scaler, LoRA weights in fp32, gradient checkpointing, seed 2027.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Data, decoding, clean-up</h3>
+    <ul>
+     <li><strong>Training data:</strong> answers of 8–50 words, duplicate questions removed, photo present → about <strong>8,875 examples</strong>. Fixed order: the first 1,500 are country-balanced (LIMA-style: 35% name a country, round-robin over countries), then the rest, shuffled with seed 2027. Every run uses the same order.</li>
+     <li><strong>Decoding:</strong> greedy, at most 96 new tokens, stop at <code>&lt;|im_end|&gt;</code> or <code>&lt;|endoftext|&gt;</code>, <code>no_repeat_ngram_size=4</code>, <code>repetition_penalty=1.05</code>, batch size 4 with left padding. The 7B model answers about 0.37 questions per second.</li>
+     <li><strong>Clean-up:</strong> cut any invented “Human:/Assistant:/User:” turn, keep the first paragraph, remove an “Answer:”/<span class="ar">الإجابة:</span> prefix, remove repeated sentences.</li>
+     <li><strong>Software:</strong> transformers 4.57.6, peft, qwen-omni-utils, bert_score 0.3.12, sacrebleu 2.5.1. torchao was uninstalled because Kaggle's old version breaks plain LoRA in peft.</li>
+    </ul>
+   </div>
+  </div>
+  <h3>Prompt: the default Qwen-Omni system prompt; then the image, the question, and this instruction, used identically in training and inference</h3>
+  <blockquote id="prompt">Answer the question about this photo. The photo is from the Arab world (the Middle East or North Africa), not necessarily from Egypt. Write the answer in Egyptian Arabic (<span class="ar">العامية المصرية</span>), the way a native Egyptian speaker would say it, in one or two sentences of about 20 words. Be specific: name the exact place, landmark, dish, brand, event or object when you can recognise it, and use any visible signs, logos or writing. Do not use English and do not write formal Arabic (<span class="ar">الفصحى</span>). Give only the answer.<button type="button" class="copy" data-copy="prompt">Copy</button></blockquote>
+  <h3>Training schedule of the final 7B adapter: 3 stages, each continuing the previous adapter</h3>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Stage</th><th>Examples</th><th class="n">lr</th><th class="n">Warm-up</th><th class="n">Minutes</th><th class="n">s / example</th><th class="n">Loss (last 50)</th></tr></thead>
+   <tbody>
+    <tr><td>C1</td><td>order[0:2000]</td><td class="n">2e-4</td><td class="n">10</td><td class="n">112</td><td class="n">3.37</td><td class="n">1.43</td></tr>
+    <tr><td>C2</td><td>order[2000:8875]</td><td class="n">1.5e-4</td><td class="n">0</td><td class="n">384</td><td class="n">3.35</td><td class="n">1.10</td></tr>
+    <tr class="hi"><td>D1 (2nd pass)</td><td>all 8,875, reshuffled (seed 2028)</td><td class="n">1e-4</td><td class="n">10</td><td class="n">480</td><td class="n">3.24</td><td class="n">0.94</td></tr>
+   </tbody>
+  </table></div>
+  <p>In total the model saw 17,750 examples in about 16.3 h of training on 2× T4.</p>
+  <h3>Task 1: the same model hears the question</h3>
+  <p>The same fine-tuned model answers both tasks. For Task 1 the recording goes straight into the Qwen2.5-Omni thinker in place of the written question, through the frozen audio encoder, with no transcription step. The model was never trained on audio. The submitted Task 1 system is the 3B model of Submission 1 (LoRA, 7,025 examples); the 7B model was not run on spoken questions.</p>
+  <p><strong>Reproducibility:</strong> a full repeat of the 3B final run on a second platform (Kaggle instead of Colab) gave identical scores. Reloading the final 7B adapter and answering 40 dev questions again gave 40 of 40 identical answers. Code and executed notebooks are in my repository. <code>[TODO: public repo URL]</code></p>
+ </div>
+</section>
+
+<section class="band alt" id="submissions">
+ <div class="wrap">
+  <p class="part">Part B · 4</p>
+  <h2>Official runs: Task 2 scores 0.746 on devtest so far; the 7B file is ready to upload</h2>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Run</th><th>System</th><th class="n">Dev F1 (1,000)</th><th>Devtest F1 (leaderboard)</th></tr></thead>
+   <tbody>
+    <tr><td>Task 2 · Submission 1</td><td>Qwen2.5-Omni-3B + LoRA r=16, 7,025 examples, 1 pass</td><td class="n">0.7491</td><td><strong>0.7460</strong>, rank 17 · P 0.7530 · R 0.7409 · BLEU 14.08 · ROUGE-L 0.2471</td></tr>
+    <tr class="hi"><td>Task 2 · Submission 2</td><td>Qwen2.5-Omni-7B + LoRA r=16, 8,875 examples × 2 passes. File: <code>predictions/submit_task2_arz_7b.zip</code></td><td class="n">0.7652</td><td><code>[TODO: score once uploaded]</code></td></tr>
+    <tr><td>Task 1 · Submission</td><td>Qwen2.5-Omni-3B + LoRA r=16, 7,025 written examples; audio in. File: <code>submit_task1_arz.zip</code> (format check OK)</td><td class="n">0.7439</td><td><code>[TODO: Task 1 devtest score]</code> · dev BLEU 13.75 · ROUGE-L 0.2441 · 18.8 words</td></tr>
+   </tbody>
+  </table></div>
+  <ul>
+   <li>Organisers' baseline on devtest: 0.663. Top teams on the devtest leaderboard: about 0.78–0.81.</li>
+   <li>For Task 2 Submission 1, dev (0.7491) and devtest (0.7460) agree, so selecting on dev did not overfit.</li>
+   <li>The final <em>test</em> evaluation runs 10–31 January 2027 with the selected system. <code>[TODO: official test score]</code></li>
+  </ul>
+ </div>
+</section>
+
+<section class="band" id="results">
+ <div class="wrap">
+  <p class="part">Part B · 5</p>
+  <h2>Fine-tuning gave the biggest jump; after that, data, passes and model size added the rest</h2>
+  <p>The development results in the order the experiments were run. From the baseline to the best single system: about <strong>+0.10 F1</strong> on Task 2 (0.662 → 0.765) and <strong>+0.12</strong> on Task 1 (0.626 → 0.744).</p>
+  <h3>Task 2 (written questions)</h3>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>System</th><th class="n">Dev qs</th><th class="n">F1</th><th class="n">BLEU</th><th class="n">ROUGE-L</th><th class="n">Words</th></tr></thead>
+   <tbody id="ladtab"></tbody>
+  </table></div>
+  <h3>Task 1 (spoken questions)</h3>
+  <div class="cols">
+   <div class="scroll"><table class="stack">
+    <thead><tr><th>System</th><th class="n">Dev qs</th><th class="n">F1</th><th class="n">BLEU</th><th class="n">ROUGE-L</th><th class="n">Words</th></tr></thead>
+    <tbody id="ladtab1"></tbody>
+   </table></div>
+   <div class="chart"><h3>Task 1 (spoken): dev F1 at each step</h3><div id="ladder1"></div><p class="note">Bars start at 0.60. All rows used 300 dev questions except the submitted system (1,000; 0.7445 on the same 300).</p></div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="ablations">
+ <div class="wrap">
+  <p class="part">Part B · 6</p>
+  <h2>Ablations: training helped on both tasks; prompting, retrieval, beam search and transcription did not</h2>
+  <p>Every test is a paired bootstrap over the same questions (2,000 resamples, seed 0). Each bar shows the change in F1 and the text shows its 95% range; a grey bar means the range crosses 0 (not significant).</p>
+  <div class="legend"><span><i style="background:var(--sky)"></i>significant gain</span><span><i style="background:var(--pink)"></i>significant loss</span><span><i style="background:rgba(201,220,238,.45)"></i>not significant</span><span>scale: −0.12 to +0.12 around 0</span></div>
+  <h3>Task 2 (written): what helped</h3>
+  <div class="abl" id="good"></div>
+  <h3>Task 2 (written): what did not help</h3>
+  <div class="abl" id="bad"></div>
+  <h3>Task 1 (spoken)</h3>
+  <div class="abl" id="t1abl"></div>
+  <p>After fine-tuning, feeding the audio straight into the model beats transcribing it with Whisper first.</p>
+  <div class="cols">
+   <div>
+    <h3>Consensus between systems (post-hoc, not submitted)</h3>
+    <ul>
+     <li>For each question, keep the answer, among several fine-tuned systems' answers, with the highest average BERTScore to the others. No reference answers are used to choose.</li>
+     <li>With the 3 best systems: <strong>0.7675</strong>, +0.002 over the best single system (+0.001 to +0.004; significant but small). Picks: 46% from 7B-2pass, 38% from 7B-1pass, 15% from 3B-2pass.</li>
+     <li>Oracle (always picking the best of 6 answers, which needs the references): 0.795, so the systems disagree in useful ways.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Why the prompted baseline needed clean-up</h3>
+    <ul>
+     <li>92% of raw baseline answers had an invented “Human:” follow-up turn, and 31% had repetition loops. Raw answers averaged 28 words, against 21 for the gold answers. Clean-up alone gave +0.031.</li>
+     <li>After fine-tuning, invented turns and loops fell to 0%. Answers judged as Egyptian dialect rose from 52–63% to 66% (gold: 77%), and formal Arabic (MSA) fell from 28% to 1%.</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="spoken">
+ <div class="wrap">
+  <p class="part">Part B · 7</p>
+  <h2>Written vs spoken: training on written questions alone closed the gap to 0.005</h2>
+  <div class="cols">
+   <div class="chart">
+    <h3>Same 300 dev questions: Task 2 vs Task 1</h3>
+    <div id="gap"></div>
+    <p class="note">Blue bars are Task 2 (written), aqua bars Task 1 (spoken). On all 1,000 dev questions the submitted system's gap is +0.005 (95% range +0.002 to +0.008): small but real.</p>
+   </div>
+   <div>
+    <ul>
+     <li><strong>By region (submitted 3B, Task 2 / Task 1):</strong> Gulf/Levant/Iraq (n=219) 0.766 / 0.760 · Africa (n=96) 0.761 / 0.760 · no place named (n=683) 0.742 / 0.737 · mixed (n=2) 0.684 / 0.720.</li>
+     <li><strong>Answer form, Task 1, 300 questions:</strong> raw baseline answers had English in 96%, an invented “Human:” turn in 95% and loops in 31%; 38% were Egyptian dialect, 33% formal Arabic, 31 words on average. After fine-tuning (QLoRA-550, audio in): 4% English, no invented turns or loops, 72% Egyptian, 1% formal Arabic, 16 words.</li>
+     <li><strong>The detailed prompt hurt spoken questions most</strong> (−0.030 vs −0.020 for written): Egyptian answers fell to 19%, and some switched to another dialect (Moroccan) or had stray non-Arabic characters.</li>
+     <li><strong>Whisper cascade:</strong> about a quarter of the words were wrong (WER 23.8%). It helped the untuned model (+0.016) but hurt the fine-tuned one (−0.007).</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="errors">
+ <div class="wrap">
+  <p class="part">Part B · 8</p>
+  <h2>Task 2 errors: the model rarely names the wrong country; its main weakness is being too generic</h2>
+  <p>Best system (7B-2pass) on all 1,000 dev questions. Per-question F1: median 0.760, 5th percentile 0.679, 95th percentile 0.862. The 7B model beats the 3B model (both 2 passes) on 55% of questions, so its gain is spread broadly.</p>
+  <div class="cols">
+   <div class="chart">
+    <h3>F1 by question type (7B, with n)</h3>
+    <div id="qtype"></div>
+    <p class="note">The 3B model is ahead only on “why” questions (0.764 vs 0.750). Bars start at 0.70.</p>
+   </div>
+   <div class="chart">
+    <h3>F1 by gold answer length (7B)</h3>
+    <div id="len"></div>
+    <p class="note">The model's answers are a little shorter (median 18 vs 20 words). The larger the length gap to the gold answer, the lower the F1 (r = −0.21).</p>
+   </div>
+  </div>
+  <div class="cols">
+   <div>
+    <h3>By region named</h3>
+    <ul>
+     <li>Gulf/Levant/Iraq (n=219): 0.781</li>
+     <li>Africa (n=96): 0.780</li>
+     <li>No place named (n=683): 0.758. Here the 7B model gains most over the 3B model (+0.008).</li>
+    </ul>
+    <h3>Country grounding</h3>
+    <p>Of the 286 gold answers that name exactly one country, the model names <strong>the same country in 217 (76%)</strong>, a different country only in 5 (2%), and no country in 64 (22%). 2.5% of answers contain Latin letters, usually copied signs or brand names.</p>
+   </div>
+   <div>
+    <h3>Typical failures (the worst dev items, F1 ≈ 0.61–0.63)</h3>
+    <ul>
+     <li><strong>Generic instead of specific:</strong> the gold answer says the flag is Iraq's and describes it; the model says “the flag represents national identity…”.</li>
+     <li><strong>Signs in other scripts:</strong> a Kurdish banner (“Roja Yekem Li Dibistanê”, first day of school) was read but taken for a New Year 2025 celebration.</li>
+     <li><strong>Events and protests:</strong> the model guesses a generic celebration or protest where the gold answer gives a specific political message (rejecting foreign intervention in Libya).</li>
+     <li><strong>Metric artefact:</strong> the model correctly says “Kingdom Tower” but adds extra, partly invented detail, while the gold answer is one short sentence. The extra length costs it: 0.61 for a correct answer.</li>
+    </ul>
+    <h3>Best cases (F1 ≈ 0.98)</h3>
+    <p>Well-known landmarks or flag pairs (the Doha skyline; the Khufu and Khafre pyramids at Giza; the Libyan and Turkish flags), worded almost exactly like the gold answer.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="compute">
+ <div class="wrap">
+  <p class="part">Part B · 9</p>
+  <h2>Compute: about 44 GPU hours on free T4s</h2>
+  <div class="figs">
+   <div class="fig"><b>17 h</b><span>up to Submission 1</span></div>
+   <div class="fig"><b>26 h</b><span>later 3B and 7B runs</span></div>
+   <div class="fig"><b>0.9 h</b><span>Submission 2 devtest answers</span></div>
+  </div>
+  <div class="scroll"><table class="stack">
+   <thead><tr><th>Setup on T4</th><th class="n">s / training example</th><th class="n">Answers / s</th><th>Note</th></tr></thead>
+   <tbody>
+    <tr><td>3B, 16-bit LoRA</td><td class="n">1.86</td><td class="n">0.41</td><td>fp16 runs natively on the T4</td></tr>
+    <tr><td>3B, 4-bit QLoRA</td><td class="n">8–9</td><td class="n">0.17</td><td>no native bf16, slow 4-bit dequantisation</td></tr>
+    <tr><td>7B, fp16 split over 2 GPUs</td><td class="n">3.3</td><td class="n">0.37</td><td>peak 9.8 / 8.9 GB</td></tr>
+   </tbody>
+  </table></div>
+  <p>Training loss (average of the last 50 examples): 3B 1.22 after 1 pass and 1.00 after 2; 7B 1.10 after 1 pass and 0.94 after 2.</p>
+ </div>
+</section>
+
+<section class="band alt" id="limits">
+ <div class="wrap">
+  <p class="part">Part B · 10</p>
+  <h2>Lessons: training signal mattered more than prompting or retrieval, and quality had not levelled off</h2>
+  <div class="cols">
+   <div>
+    <h3>Lessons learned</h3>
+    <ul>
+     <li>The detailed prompt and few-shot examples hurt or did nothing without fine-tuning, and every form of retrieval-augmented prompting hurt the fine-tuned model.</li>
+     <li>Quality kept rising with data, passes and model size and had not saturated, so more compute would likely help.</li>
+    </ul>
+    <h3>Future work</h3>
+    <ul>
+     <li>Retrieval-augmented <em>training</em>, so the model learns when to trust the context.</li>
+     <li>Distillation from a stronger open Arabic VLM.</li>
+     <li>More passes or a larger model; length-aware decoding.</li>
+     <li>Run the 7B model on Task 1, and fine-tune on spoken questions (for example, synthesised speech of the training questions).</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Limitations</h3>
+    <ul>
+     <li>Selection and ablations used the dev set, and some ablations used only the first 300 dev questions.</li>
+     <li>The metric rewards matching length and wording: a correct but longer answer can score below a vaguer one of the right length.</li>
+     <li>Specific events, flags and signs in non-Arabic scripts remain weak.</li>
+     <li>Only free T4 GPUs: 7B was the largest model tried, and only 2 passes were run.</li>
+     <li>Task 1 used the 3B model only, never trained on audio; its ablations used 300 dev questions.</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="refs">
+ <div class="wrap">
+  <p class="part">Part B · 11–12</p>
+  <h2>References and figures</h2>
+  <div class="cols">
+   <div>
+    <h3>Other references used in the work</h3>
+    <ul>
+     <li>Hu et al. 2022 (LoRA) · Dettmers et al. 2023 (QLoRA) · Radford et al. 2023 (Whisper)</li>
+     <li>Zhou et al. 2023 (LIMA, a small curated first data set)</li>
+     <li>Xu et al. 2025 (Qwen2.5-Omni technical report)</li>
+     <li>Radford et al. 2021 (CLIP) · Zhang et al. 2020 (BERTScore)</li>
+     <li>Freitag et al. 2022 (MBR decoding) · Liu et al. 2022 (choosing in-context examples)</li>
+     <li>Efron &amp; Tibshirani 1993 / Koehn 2004 (bootstrap significance tests)</li>
+     <li>The Pearl benchmark (UBC-NLP)</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Paper figures (vector PDFs in <code>figures/pdf/</code>)</h3>
+    <ul>
+     <li><code>f1_ladder_task2.pdf</code>, <code>f1_ladder_task1.pdf</code>: dev F1 at each step, per task (main results).</li>
+     <li><code>written_vs_spoken.pdf</code>: the gap shrinking with fine-tuning, and both tasks by region.</li>
+     <li><code>f1_vs_examples.pdf</code>: Task 2 F1 against training examples, 3B r=16, 3B r=64, 7B (one column).</li>
+     <li><code>ablations_task2.pdf</code>, <code>ablations_task1.pdf</code>: every paired test as a forest plot.</li>
+     <li><code>error_analysis.pdf</code>: Task 2 F1 by question type and by answer length.</li>
+     <li><code>loss_7b_vs_3b.pdf</code>, <code>run5_loss.pdf</code>, <code>run6_loss.pdf</code>, <code>run7_loss.pdf</code>: training loss (appendix).</li>
+     <li><code>architecture.pdf</code>: system diagram with both inputs; it shows the 3B model (36 layers, 29.9 M parameters).</li>
+    </ul>
+    <p>Rebuild with <code>python src/make_paper_figures.py &lt;dev_arz.parquet&gt;</code>.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band alt" id="layout">
+ <div class="wrap">
+  <p class="part">Part B · 13</p>
+  <h2>A suggested 4-page layout, with the full tables in the appendix</h2>
+  <div class="cols">
+   <ul>
+    <li><strong>Introduction:</strong> both tasks, the language, main results (Task 2: 0.746 devtest, rank 17, and 0.765 dev for the 7B; Task 1: 0.744 dev with the same model, trained only on written questions).</li>
+    <li><strong>Data and resources:</strong> sections 1–2.</li>
+    <li><strong>System:</strong> section 3, with a compact hyperparameter table.</li>
+    <li><strong>Experiments and results:</strong> both step-by-step tables or figures (section 5) and one ablation table with the key rows of section 6 for both tasks, official scores kept separate from later experiments.</li>
+    <li><strong>Analysis:</strong> written vs spoken (section 7), then Task 2 errors (section 8) with 2–3 examples.</li>
+    <li><strong>Conclusion and limitations:</strong> section 10.</li>
+   </ul>
+   <ul>
+    <li><strong>Appendix (unlimited):</strong> full ablation tables, the prompt text, the training schedule, loss curves, error examples in Arabic with English glosses, compute details.</li>
+   </ul>
+  </div>
+  <footer><p>Numbers come from the repository's results files (Runs 1–7, notebooks 01, 03 and 08) and the official scorer. Task data: <code>QCRI/MMCQA-SemEval27</code>.</p></footer>
+ </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ladder=[
+ ["Copy the question (floor)",1000,.6594,4.43,.163,11.7,0],
+ ["Organisers' baseline (3B, 4-bit, no tuning)",300,.6618,5.42,.116,28.2,0],
+ ["+ clean-up of the output",300,.6931,5.63,.151,15.7,0],
+ ["QLoRA 4-bit, 550 examples",300,.7247,8.67,.197,16.1,0],
+ ["QLoRA 4-bit, 2,000 examples",1000,.7363,11.24,.222,18.4,0],
+ ["LoRA 16-bit, 2,000 examples",1000,.7379,11.56,.228,18.3,0],
+ ["3B LoRA, 7,025 examples (Submission 1)",1000,.7491,14.16,.253,18.9,1],
+ ["3B LoRA, 8,875 examples, 1 pass",1000,.7541,14.94,.266,18.7,0],
+ ["3B LoRA r=64, 8,875 examples, 1 pass",1000,.7563,15.41,.268,19.1,0],
+ ["3B LoRA, 8,875 × 2 passes",1000,.7588,16.44,.277,18.9,0],
+ ["7B LoRA, 2,000 examples",1000,.7468,13.10,.241,18.4,0],
+ ["7B LoRA, 8,875 examples, 1 pass",1000,.7598,15.71,.274,18.7,0],
+ ["7B LoRA, 8,875 × 2 passes (Submission 2)",1000,.7652,17.29,.289,18.9,1],
+ ["Consensus of the 3 best systems (post-hoc)",1000,.7675,null,null,null,0]
+];
+const bar=(lab,v,lo,hi,sub,dig)=>`<div class="row${sub?' sub':''}"><div class="lab">${lab}</div><div class="tr"><div class="b" style="width:${Math.max(1,(v-lo)/(hi-lo)*100).toFixed(1)}%"></div></div><div class="v">${v.toFixed(dig)}</div></div>`;
+const heroRows=[0,1,2,3,5,6,9,11,12];
+$("ladder").innerHTML=heroRows.map(i=>{const r=ladder[i];return bar(r[0].replace(" (Submission 1)","").replace(" (Submission 2)",""),r[2],.64,.78,r[6],3)}).join('');
+const f=(x,d)=>x==null?'—':x.toFixed(d);
+$("ladtab").innerHTML=ladder.map(r=>`<tr${r[6]?' class="hi"':''}><td>${r[0]}</td><td class="n">${r[1].toLocaleString('en')}</td><td class="n">${f(r[2],4)}</td><td class="n">${f(r[3],2)}</td><td class="n">${f(r[4],3)}</td><td class="n">${f(r[5],1)}</td></tr>`).join('');
+
+const lad1=[
+ ["Organisers' baseline (audio in, no tuning)",300,.6255,3.18,.082,31.3,0],
+ ["+ clean-up of the output",300,.6682,2.98,.120,13.2,0],
+ ["+ stop rules and repetition block",300,.6725,3.24,.123,14.0,0],
+ ["+ detailed “be specific” prompt",300,.6428,2.18,.093,14.1,0],
+ ["Whisper → text cascade (no tuning)",300,.6584,3.07,.104,16.4,0],
+ ["Whisper → fine-tuned QLoRA model",300,.7071,6.46,.168,16.5,0],
+ ["QLoRA 4-bit, 550 examples, audio in",300,.7142,7.17,.185,15.7,0],
+ ["LoRA 16-bit, 7,025 examples, audio in (submitted)",1000,.7439,13.75,.244,18.8,1]
+];
+$("ladtab1").innerHTML=lad1.map(r=>`<tr${r[6]?' class="hi"':''}><td>${r[0]}</td><td class="n">${r[1].toLocaleString('en')}</td><td class="n">${f(r[2],4)}</td><td class="n">${f(r[3],2)}</td><td class="n">${f(r[4],3)}</td><td class="n">${f(r[5],1)}</td></tr>`).join('');
+$("ladder1").innerHTML=lad1.map(r=>bar(r[0].replace(" (submitted)",""),r[2],.60,.77,r[6],3)).join('');
+const gp=[["Baseline",.6618,.6255],["QLoRA, 550 ex.",.7247,.7142],["LoRA, 7,025 ex.",.7462,.7445]];
+$("gap").innerHTML=gp.map(([l,a,b])=>bar(`${l} · written`,a,.60,.77,0,3)+`<div class="sp">${bar(`${l} · spoken (gap ${(a-b).toFixed(3)})`,b,.60,.77,0,3)}</div>`).join('');
+const good=[
+ ["Output clean-up (baseline model)","n=300",.031,.028,.035],
+ ["Fine-tuning (QLoRA, 550 examples) vs best prompted system","new prompt + 3 examples; n=300",.053,.047,.060],
+ ["More data: 550 → 2,000","n=300",.013,.008,.018],
+ ["More data: 2,000 → 7,025","n=1,000",.011,.009,.014],
+ ["More data: 7,025 → 8,875","n=1,000",.005,.003,.008],
+ ["2nd pass over the data (3B)","n=1,000",.005,.002,.007],
+ ["2nd pass over the data (7B)","n=1,000",.005,.003,.008],
+ ["7B vs 3B, same 2,000 examples","n=1,000",.009,.006,.011],
+ ["7B vs 3B, same 8,875 examples, 1 pass","n=1,000",.006,.003,.008],
+ ["7B vs 3B, both 2 passes","n=1,000",.006,.004,.009],
+ ["LoRA rank 64 vs 16, 7,025 examples","n=1,000",.006,.003,.008],
+ ["LoRA rank 64 vs 16, 8,875 examples","n=1,000",.002,.000,.004],
+ ["With vs without the photo (fine-tuned 3B)","n=300",.034,.028,.040],
+ ["Submission 2 vs Submission 1","n=1,000",.016,.013,.019],
+ ["Submission 1 vs organisers' baseline","n=300",.084,.078,.092]
+];
+const bad=[
+ ["16-bit LoRA vs 4-bit QLoRA, same 2,000 examples","16-bit was ~5× faster to train on a T4; n=1,000",.002,-.001,.004],
+ ["LoRA rank 64 vs 16, 2,000 examples","n=1,000",.001,-.001,.004],
+ ["7B with 1 pass vs 3B with 2 passes","n=1,000",.001,-.002,.004],
+ ["Stop rules + repetition block","prompted baseline only; n=300",-.005,-.008,-.001],
+ ["Detailed “be specific” prompt, zero-shot","before fine-tuning; n=300",-.020,-.026,-.014],
+ ["+ 3 similar training Q&A pairs in the prompt","zero-shot; n=300",.003,-.003,.010],
+ ["+ similar training examples after fine-tuning","n=300",-.008,-.013,-.003],
+ ["Retrieval: 2 nearest training photos (CLIP) with their Q&A","n=300",-.013,-.018,-.008],
+ ["Retrieval from Pearl, always 2 neighbours","n=300",-.008,-.013,-.004],
+ ["Retrieval from Pearl, only neighbours with CLIP ≥ 0.85","used for 23 of 300",-.002,-.004,-.001],
+ ["Beam search (4 beams)","n=300",-.037,-.043,-.031],
+ ["MBR decoding (6 samples + greedy)","the scorer as utility, 6× slower; n=300",.002,-.000,.005],
+ ["Consensus of all 6 systems vs best single system","n=1,000",.001,-.001,.004]
+];
+const M=.12,pct=x=>Math.min(50,Math.abs(x)/M*50);
+const sg=x=>(x>0?'+':x<0?'−':'')+Math.abs(x).toFixed(3);
+const arow=([lab,sm,d,lo,hi])=>{const c=lo>0?'g':hi<0?'l':'z',w=Math.max(.8,pct(d)),left=d>=0?50:50-w;
+ return `<div class="arow"><div class="lab">${lab}<small>${sm}</small></div><div class="dv"><i class="${c}" style="left:${left}%;width:${w}%"></i></div><div class="v">${sg(d)}<small>${sg(lo)} to ${sg(hi)}${c==='z'?' · n.s.':''}</small></div></div>`};
+$("good").innerHTML=good.map(arow).join('');
+$("bad").innerHTML=bad.map(arow).join('');
+const t1a=[
+ ["Submitted system vs organisers' baseline","n=300",.119,.112,.126],
+ ["Fine-tuned model, audio in (QLoRA-550), vs Whisper cascade","n=300",.056,.049,.062],
+ ["Output clean-up (baseline)","n=300",.043,.039,.046],
+ ["Submitted system vs QLoRA-550","more data, 16-bit; n=300",.030,.025,.036],
+ ["Whisper cascade vs prompted audio model","no fine-tuning; n=300",.016,.009,.022],
+ ["Stop rules + repetition block (baseline)","n=300",.004,.002,.007],
+ ["Written minus spoken (submitted 3B)","n=1,000",.005,.002,.008],
+ ["Whisper → fine-tuned model vs audio straight in","n=300",-.007,-.013,-.001],
+ ["Detailed “be specific” prompt, zero-shot (audio)","n=300",-.030,-.036,-.023]
+];
+$("t1abl").innerHTML=t1a.map(arow).join('');
+
+const qt=[["what (إيه)",833,.761],["how (إزاي)",50,.764],["name (اسم)",37,.827],["where / which city or country",31,.809],["statement, no question",18,.747],["why (ليه)",17,.750]];
+$("qtype").innerHTML=qt.map(([l,n,v])=>bar(`${l} · ${n}`,v,.70,.85,v>.8,3)).join('');
+const ln=[["≤ 12 words",131,.797],["13–20 words",372,.766],["21–30 words",380,.756],["> 30 words",117,.757]];
+$("len").innerHTML=ln.map(([l,n,v])=>bar(`${l} · ${n}`,v,.70,.85,0,3)).join('');
+
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;const el=$(b.dataset.copy);let t=el.innerText;if(b.dataset.copy==='prompt')t=t.replace(/Copy$/,'').trim();try{await navigator.clipboard.writeText(t);b.textContent='Copied'}catch(_){b.textContent='Select and copy'}setTimeout(()=>b.textContent='Copy',1800)});
+}
+</script>
+</body>
+</html>
